@@ -367,6 +367,39 @@ body.home:has(.g57) .nav{background:#071625;padding-bottom:max(5px,env(safe-area
   #nav > button { flex: 1 1 0; max-width: 230px; }
 }
 </style>
+<style id="gold57-desktop-match-iphone">
+@media (min-width:701px) and (hover:hover) and (pointer:fine){
+body.home main:has(.g57){max-width:min(96vw,1200px);padding:8px 10px 85px}
+.g57{gap:5px;font-size:clamp(12px,1.9dvh,19px)}
+.g57frame{padding:5px;border-radius:12px}
+.g57sources{gap:6px;align-items:stretch}
+.g57sources .g57art{width:100%;height:11dvh;max-height:none;object-fit:contain;transform:none!important}
+.g57sources .g57art:first-child{height:9dvh}
+.g57sources .g57charger .g57art:first-child{height:calc(20dvh + 1em)}
+.g57reading,.g57sources .g57reading{height:auto;min-height:2.7em}
+.g57wires{height:2.5dvh}
+.g57bus{width:40%;margin:-3px auto 0}
+.g57bus .g57art{width:100%;height:4dvh;max-height:none;object-fit:contain}
+.g57middle{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:6px;padding-top:3dvh}
+.g57out{height:3dvh}
+.g57middle>*{min-width:0}
+.g57battery,.g57rv{justify-content:flex-start;align-items:center}
+.g57middle .g57art{width:100%;height:19dvh;max-height:none;object-fit:contain;transform:none!important;margin:0}
+.g57rv .g57reading{width:100%;margin-top:5px}
+.g57bms{display:flex;flex-direction:column;justify-content:space-between}
+.g57bms .g57row{padding:3px 0;font-size:1em}
+.g57bms .g57meter{height:10px;margin:4px 0}
+.g57bottom{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:6px}
+.g57bottom>.g57frame{padding:7px;display:flex;flex-direction:column;justify-content:center}
+.g57balance{margin:5px 0}
+.g57balance>div{display:block;text-align:center;font-size:.9em}
+.g57balance .g57balicon{font-size:1.9em}
+.g57balance b{font-size:1.6em}
+.g57gas{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.g57tankart img{height:12dvh;width:auto;max-width:100%;object-fit:contain}
+.g57gas .g57row{padding:4px 0}
+}
+</style>
 </head><body><main><header><div><h1><img class="ref-icon brand-icon" src="gold57/header-rv.webp" alt="" aria-hidden="true">AUTOCARAVANA</h1><small>Benimar Tessoro 463 AP · V0.57 · GOLD PREMIUM VI SPITY</small></div><div class="premium-emblem" aria-hidden="true"><img class="ref-icon emblem-icon" src="gold57/victron.webp" alt="" aria-hidden="true"></div><span class="demo">SIN CONEXIÓN</span><small id="cacheStatus" style="display:block;font-size:10px;color:#e5c478">ESPERANDO PRIMEROS DATOS</small></header><div id="view"></div></main><nav class="nav" id="nav" aria-label="Pantallas"></nav><script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script><script>
 const data={}, stamp={}; let client=null, active=0, status='SIN CONEXIÓN';
 const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
