@@ -361,6 +361,12 @@ body.home main:has(.g57) header .brand-icon{width:10vw;}
 body.home:has(.g57) .nav{background:#071625;padding-bottom:max(5px,env(safe-area-inset-bottom));}
 }
 </style>
+<style id="desktop-nav-six-v57">
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  #nav > button:nth-child(5) { display: none !important; }
+  #nav > button { flex: 1 1 0; max-width: 230px; }
+}
+</style>
 </head><body><main><header><div><h1><img class="ref-icon brand-icon" src="gold57/header-rv.webp" alt="" aria-hidden="true">AUTOCARAVANA</h1><small>Benimar Tessoro 463 AP · V0.57 · GOLD PREMIUM VI SPITY</small></div><div class="premium-emblem" aria-hidden="true"><img class="ref-icon emblem-icon" src="gold57/victron.webp" alt="" aria-hidden="true"></div><span class="demo">SIN CONEXIÓN</span><small id="cacheStatus" style="display:block;font-size:10px;color:#e5c478">ESPERANDO PRIMEROS DATOS</small></header><div id="view"></div></main><nav class="nav" id="nav" aria-label="Pantallas"></nav><script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script><script>
 const data={}, stamp={}; let client=null, active=0, status='SIN CONEXIÓN';
 const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
