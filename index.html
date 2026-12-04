@@ -410,7 +410,38 @@ try{const obj=JSON.parse(localStorage.getItem(cacheKey)||'{}');for(const k of ca
 function saveReading(k,v,at){if(!cacheTopics.has(k)||v.length>4096)return;snapshot[k]={value:v,at};try{localStorage.setItem(cacheKey,JSON.stringify(snapshot))}catch{}}
 function clearReadings(){snapshot=Object.create(null);retainedReadings=Object.create(null);try{localStorage.removeItem(cacheKey)}catch{}}
 const get=k=>{if(Date.now()-(stamp[k]||0)<120000)return data[k];const x=snapshot[k];if(x){cachedShown.push(x.at);return x.value}return retainedReadings[k]};
-function cacheLabel(){const el=document.getElementById('cacheStatus');if(!el)return;const times=Object.values(snapshot).map(x=>x.at);const old=Object.keys(snapshot).filter(k=>status!=='MQTT CONECTADO'||Date.now()-(stamp[k]||0)>=120000);const at=old.length?Math.min(...old.map(k=>snapshot[k].at)):times.length?Math.max(...times):0;el.textContent=at?(old.length?'DATOS GUARDADOS / PARCIALES · ':'DATOS RECIENTES · ')+new Date(at).toLocaleString('es-ES'):(Object.keys(retainedReadings).length?'ÚLTIMOS DATOS MQTT · SIN FECHA CONFIRMADA':'ESPERANDO PRIMEROS DATOS');el.style.color=old.length||!at?'#e5c478':'#63f47c';}
+function cacheLabel(){
+  const el=document.getElementById('cacheStatus');
+  if(!el)return;
+  const now=Date.now();
+  const topics=Object.keys(snapshot);
+  const recentTopics=status==='MQTT CONECTADO'
+    ? topics.filter(k=>stamp[k]>0&&now-stamp[k]<120000)
+    : [];
+  const recentAt=Math.max(0,...recentTopics.map(k=>stamp[k]));
+  const savedAt=Math.max(0,...topics.map(k=>snapshot[k].at));
+  const recentSet=new Set(recentTopics);
+  const savedTopics=topics.filter(k=>!recentSet.has(k));
+  const retainedTopics=Object.keys(retainedReadings)
+    .filter(k=>!recentSet.has(k)&&!Object.hasOwn(snapshot,k));
+  const partial=savedTopics.length>0||retainedTopics.length>0;
+  const format=at=>new Date(at).toLocaleString('es-ES');
+
+  if(recentAt){
+    el.textContent='ÚLTIMO DATO MQTT · '+format(recentAt)+(partial?' · PARCIALES':'');
+  }else if(savedAt){
+    el.textContent='DATOS GUARDADOS · '+format(savedAt);
+  }else{
+    el.textContent=retainedTopics.length
+      ? 'ÚLTIMOS DATOS MQTT · SIN FECHA CONFIRMADA'
+      : 'ESPERANDO PRIMEROS DATOS';
+  }
+  el.style.color=recentAt&&!partial?'#63f47c':'#e5c478';
+  el.title=[
+    ...savedTopics.map(k=>k+' · guardado: '+format(snapshot[k].at)),
+    ...retainedTopics.map(k=>k+' · sin fecha confirmada')
+  ].join('\n');
+}
 const c=k=>get('camper2/'+k), t=k=>get('truma/estado/'+k);
 const num=(v,re)=>{let m=String(v??'').match(re);return m?Number(m[1].replace(',','.')):null};
 const fmt=(v,u='')=>v==null||!Number.isFinite(v)?'—':v.toLocaleString('es-ES',{maximumFractionDigits:2})+u;
