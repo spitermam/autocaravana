@@ -428,7 +428,13 @@ function cacheLabel(){
   const format=at=>new Date(at).toLocaleString('es-ES');
 
   if(recentAt){
-    el.textContent='ÚLTIMO DATO MQTT · '+format(recentAt)+(partial?' · PARCIALES':'');
+    el.textContent='ÚLTIMO DATO MQTT · '+format(recentAt);
+    if(partial){
+      const warning=document.createElement('span');
+      warning.textContent=' · PARCIALES';
+      warning.style.color='#e5c478';
+      el.append(warning);
+    }
   }else if(savedAt){
     el.textContent='DATOS GUARDADOS · '+format(savedAt);
   }else{
@@ -436,7 +442,7 @@ function cacheLabel(){
       ? 'ÚLTIMOS DATOS MQTT · SIN FECHA CONFIRMADA'
       : 'ESPERANDO PRIMEROS DATOS';
   }
-  el.style.color=recentAt&&!partial?'#63f47c':'#e5c478';
+  el.style.color=recentAt?'#63f47c':'#e5c478';
   el.title=[
     ...savedTopics.map(k=>k+' · guardado: '+format(snapshot[k].at)),
     ...retainedTopics.map(k=>k+' · sin fecha confirmada')
