@@ -1309,7 +1309,7 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
     isolation:isolate;
     position:relative;
     aspect-ratio:1;
-    width:clamp(48px,16vw,82px);
+    width:var(--battery-dial-size,clamp(48px,16vw,82px));
     border-radius:50%;
     background:
       repeating-conic-gradient(from 0deg,#05141a80 0deg 1.4deg,transparent 1.4deg 15deg),
@@ -1327,7 +1327,7 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   }
   body:is(.home,[data-tab='2']) #view .g57bms .battery-charge-dial b {
     color:#b0ff64!important;
-    font-size:clamp(14px,4.6vw,24px)!important;
+    font-size:var(--battery-dial-number,clamp(14px,4.6vw,24px))!important;
     line-height:1!important;
     white-space:nowrap;
     font-variant-numeric:tabular-nums;
@@ -1384,8 +1384,8 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body:is(.home,[data-tab='2']) #view .g57bms .battery-flow-value[data-direction="idle"] b {color:#f3f8ff!important}
   @media (orientation:landscape) and (max-height:460px) and (pointer:coarse) {
     body:is(.home,[data-tab='2']) #view .g57bms .battery-summary {gap:5px}
-    .battery-charge-dial {width:clamp(41px,5.6vw,58px)}
-    body:is(.home,[data-tab='2']) #view .g57bms .battery-charge-dial b {font-size:clamp(12px,1.8vw,17px)!important}
+    .battery-charge-dial {width:var(--battery-dial-size,clamp(41px,5.6vw,58px))}
+    body:is(.home,[data-tab='2']) #view .g57bms .battery-charge-dial b {font-size:var(--battery-dial-number,clamp(12px,1.8vw,17px))!important}
     .battery-summary-data {gap:2px 3px}
     body:is(.home,[data-tab='2']) #view .g57bms .battery-summary-data .g57row {padding:1px 0!important}
     body:is(.home,[data-tab='2']) #view .g57bms .battery-summary-data .g57row span {font-size:8px!important}
@@ -1411,6 +1411,8 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
     gap:clamp(5px,1.4dvh,12px);
   }
   body[data-tab="2"] #view .battery-detail-main {
+    --battery-dial-size:clamp(82px,14vw,150px);
+    --battery-dial-number:clamp(22px,3vw,39px);
     display:grid;
     align-items:center;
     gap:clamp(7px,2vw,24px);
@@ -1429,13 +1431,25 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body[data-tab="2"] #view .battery-state-line.orange {color:#ffc47d!important}
   body[data-tab="2"] #view .battery-state-line.green {color:#b0dbec!important}
   @media (max-width:700px) and (orientation:portrait) {
-    body[data-tab="2"] #view .battery-detail-main {grid-template-columns:minmax(0,1fr)}
+    body[data-tab="2"] #view .battery-detail-main {
+      --battery-dial-size:clamp(76px,29vw,140px);
+      --battery-dial-number:clamp(20px,7vw,35px);
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      row-gap:clamp(6px,1.5dvh,15px);
+    }
+    body[data-tab="2"] #view .battery-detail-main .battery-summary {display:contents}
+    body[data-tab="2"] #view .battery-detail-main .battery-charge-dial {justify-self:center}
+    body[data-tab="2"] #view .battery-detail-main .battery-summary-data {grid-column:1/-1}
     body[data-tab="2"] #view .battery-detail-main > img {
-      width:auto!important;
-      height:clamp(60px,19dvh,168px)!important;
+      width:100%!important;
+      height:clamp(76px,18dvh,156px)!important;
     }
   }
   @media (orientation:landscape) and (max-height:460px) and (pointer:coarse) {
+    body[data-tab="2"] #view .battery-detail-main {
+      --battery-dial-size:clamp(64px,21dvh,100px);
+      --battery-dial-number:clamp(17px,5.4dvh,26px);
+    }
     body[data-tab="2"] #view .battery-detail-main > img {height:clamp(66px,22dvh,102px)!important}
     body[data-tab="2"] #view .battery-page .battery-bottom > .panel {min-height:0!important}
   }
