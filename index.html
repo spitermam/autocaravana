@@ -1487,5 +1487,43 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body.home #view .g57tankart img {max-height:38px!important}
 }
 }
-</style></body></html>
+</style><style id="home-portrait-fit">
+@layer home-portrait-fit {
+  @media (max-width:520px) and (orientation:portrait) {
+    body.home #view > .g57 {zoom:var(--home-portrait-scale,1)!important}
+  }
+}
+</style>
+<script id="home-portrait-fit-script">
+(() => {
+  const view=document.getElementById('view');
+  const nav=document.getElementById('nav');
+  const header=document.querySelector('main header');
+  const mobile=matchMedia('(max-width:520px) and (orientation:portrait)');
+  let frame=0;
+  function fit(){
+    frame=0;
+    view.style.removeProperty('--home-portrait-scale');
+    if(!mobile.matches||document.body.dataset.tab!=='0')return;
+    const panel=view.querySelector(':scope > .g57');
+    if(!panel)return;
+    const panelRect=panel.getBoundingClientRect();
+    const available=Math.floor(nav.getBoundingClientRect().top-panelRect.top-4);
+    const height=Math.max(panelRect.height,panel.scrollHeight);
+    if(available>0&&height>available){
+      view.style.setProperty('--home-portrait-scale',String(Math.floor(1000*available/height)/1000));
+    }
+  }
+  function queueFit(){if(!frame)frame=requestAnimationFrame(fit)}
+  const observer=new ResizeObserver(queueFit);
+  observer.observe(nav);
+  if(header)observer.observe(header);
+  new MutationObserver(queueFit).observe(view,{childList:true});
+  mobile.addEventListener('change',queueFit);
+  window.addEventListener('resize',queueFit,{passive:true});
+  window.visualViewport?.addEventListener('resize',queueFit,{passive:true});
+  queueFit();
+})();
+</script>
+</body></html>
 <!-- V2.00 redeploy -->
