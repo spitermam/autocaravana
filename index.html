@@ -1234,7 +1234,31 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
 html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .battery-bottom .value{font-size:25px!important;line-height:1!important}
 html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .battery-bottom .battery-state-line{margin:0!important}
 }
-</style><style>.g57top .solar-total-period{white-space:nowrap}</style><style id="solar-source-legibility">
+</style><style id="solar-total-readability">
+.g57top .solar-total-period{white-space:nowrap}
+@layer solar-total-readability {
+  @media (max-width:700px) and (orientation:portrait) {
+    body.home #view .g57top .solar-total-period:first-of-type b {
+      font-size:clamp(18px,5.65vw,27px)!important;
+      line-height:1!important;
+    }
+    body.home #view .g57top .solar-total-period:last-of-type b {
+      font-size:clamp(16px,4.7vw,22px)!important;
+      line-height:1!important;
+    }
+  }
+  @media (orientation:landscape) and (max-height:460px) and (pointer:coarse) {
+    body.home #view .g57top .solar-total-period:first-of-type b {
+      font-size:clamp(15px,1.9vw,17px)!important;
+      line-height:1!important;
+    }
+    body.home #view .g57top .solar-total-period:last-of-type b {
+      font-size:clamp(13px,1.65vw,15px)!important;
+      line-height:1!important;
+    }
+  }
+}
+</style><style id="solar-source-legibility">
 @media (max-width:700px) and (orientation:portrait){
   html body main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .g57sources .g57reading {
     display:grid!important;
