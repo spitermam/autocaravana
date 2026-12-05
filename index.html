@@ -1255,5 +1255,90 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
     padding-left:0!important;
   }
 }
+</style><style id="home-phone-landscape">
+@layer home-phone-landscape {
+@media (orientation:landscape) and (max-height:460px) and (pointer:coarse) {
+  body.home #view > .g57 {
+    zoom:1!important;
+    display:grid!important;
+    height:100%!important;
+    min-height:0!important;
+    grid-template-rows:16px 18px minmax(47px,1fr) 9px 18px minmax(84px,1.3fr) minmax(62px,.7fr)!important;
+    gap:2px!important;
+    padding:0!important;
+    margin:0!important;
+    font-size:12px!important;
+  }
+  body.home #view .g57 > :is(h2,.g57top,.g57sources,.g57bus,.g57middle,.g57bottom) {
+    margin:0!important;
+    min-height:0!important;
+  }
+  body.home #view .g57 > h2,
+  body.home #view .g57top > .g57frame {
+    display:grid!important;
+    align-content:center!important;
+    padding:0 3px!important;
+    line-height:1!important;
+  }
+  body.home #view .g57top > .g57frame {display:block!important;align-content:center!important}
+  body.home #view .g57sources {align-items:stretch!important;gap:4px!important}
+  body.home #view .g57sources > div {
+    display:grid!important;
+    grid-template-rows:minmax(0,1fr) 4px minmax(0,1.15fr) 18px!important;
+    min-height:0!important;
+    gap:0!important;
+  }
+  body.home #view .g57sources > .g57charger {grid-template-rows:minmax(0,1fr) 18px!important}
+  body.home #view .g57sources .g57art,
+  body.home #view .g57middle .g57art {
+    width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+    object-fit:contain!important;
+  }
+  body.home #view .g57sources .g57drop {height:4px!important;margin:0!important}
+  body.home #view .g57sources .g57reading {
+    display:flex!important;justify-content:center!important;align-items:center!important;
+    height:100%!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;gap:5px!important;
+    padding:0 3px!important;white-space:nowrap!important;
+  }
+  body.home #view .g57sources .g57reading :is(b,span) {font-size:clamp(12px,1.75vw,16px)!important;line-height:1!important}
+  body.home #view .g57sources .g57reading em {font-size:11px!important}
+  body.home #view .g57 > :is(.g57wires,.g57out),
+  body.home #view .g57bus svg {height:100%!important;min-height:0!important;margin:0!important}
+  body.home #view .g57bus {justify-self:center!important;width:clamp(145px,24vw,240px)!important}
+  body.home #view .g57middle {padding:4px 0 0!important;gap:7px!important;align-items:stretch!important}
+  body.home #view .g57middle .g57rv {display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;gap:2px!important}
+  body.home #view .g57middle .g57rv > .g57reading {min-height:0!important;height:auto!important;margin:0!important;padding:2px!important}
+  body.home #view .g57middle .g57bms {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-content:space-between!important;gap:1px 5px!important;padding:2px 4px!important;
+  }
+  body.home #view .g57bms :is(h3,.g57meter,strong) {grid-column:1/-1!important;margin:0!important}
+  body.home #view .g57bms .g57row {padding:0!important;line-height:1!important}
+  body.home #view .g57bms :is(h3,strong){font-size:11px!important;line-height:1!important}
+  body.home #view .g57bms .g57row b {font-size:12px!important;white-space:nowrap!important}
+  body.home #view .g57bms .g57meter {height:4px!important}
+  body.home #view .g57bottom {gap:5px!important}
+  body.home #view .g57bottom > .g57frame {padding:2px 4px!important;min-height:0!important}
+  body.home #view .g57bottom h3 {margin:0!important;font-size:12px!important;line-height:1.05!important}
+  body.home #view .g57balance {
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    margin:1px 0!important;gap:2px!important;
+  }
+  body.home #view .g57balance > div {
+    display:flex!important;flex-direction:column!important;justify-content:center!important;
+    padding:0!important;min-height:0!important;gap:1px!important;
+    font-size:clamp(9px,1.3vw,12px)!important;line-height:1!important;white-space:nowrap!important;
+  }
+  body.home #view .g57balance .g57balicon {display:none!important}
+  body.home #view .g57balance > div > b {margin:0!important;line-height:1!important}
+  body.home #view .g57gas {min-height:0!important}
+  body.home #view .g57gas .g57row {line-height:1!important;margin:0!important}
+  body.home #view .g57gas .g57row svg {height:10px!important;width:10px!important}
+  body.home #view .g57balance b,body.home #view .g57gas b {font-size:13px!important;white-space:nowrap!important}
+  body.home #view .g57bottom small {font-size:8px!important;line-height:1!important}
+  body.home #view .g57gas .g57row {padding:0!important}
+  body.home #view .g57tankart img {max-height:30px!important}
+}
+}
 </style></body></html>
 <!-- V2.00 redeploy -->
