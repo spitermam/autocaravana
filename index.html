@@ -1284,6 +1284,7 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body.home #view .g57sources {align-items:stretch!important;gap:4px!important}
   body.home #view .g57sources > div {
     display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:minmax(0,1fr) 4px minmax(0,1.15fr) 18px!important;
     min-height:0!important;
     gap:0!important;
@@ -1304,14 +1305,29 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body.home #view .g57sources .g57reading em {font-size:11px!important}
   body.home #view .g57 > :is(.g57wires,.g57out),
   body.home #view .g57bus svg {height:100%!important;min-height:0!important;margin:0!important}
+  body.home #view .g57 :is(.g57wires,.g57out) .f56base,
+  body.home #view .g57 :is(.g57wires,.g57out) .f56live,
+  body.home #view .g57charger .ac64wire :is(.f56base,.f56live) {
+    vector-effect:non-scaling-stroke;
+    stroke-width:2.5px!important;
+  }
+  body.home #view .g57 :is(.g57wires,.g57out) .g57brightarrow path {
+    stroke-width:1.15px!important;
+  }
+  body.home #view .g57middle > .g57out {
+    top:0!important;
+    height:24px!important;
+  }
   body.home #view .g57bus {justify-self:center!important;width:clamp(145px,24vw,240px)!important}
   body.home #view .g57middle {padding:4px 0 0!important;gap:7px!important;align-items:stretch!important}
   body.home #view .g57middle :is(.g57battery,.g57rv) {
     display:grid!important;
     align-content:stretch!important;
     align-items:stretch!important;
+    grid-template-columns:minmax(0,1fr)!important;
     transform:none!important;
-    height:100%!important;
+    margin-top:20px!important;
+    height:calc(100% - 20px)!important;
     min-width:0!important;
     min-height:0!important;
     overflow:hidden!important;
@@ -1331,7 +1347,16 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
     transform:none!important;
     margin:0!important;
   }
-  body.home #view .g57middle .g57rv > .g57reading {min-height:0!important;height:auto!important;margin:0!important;padding:2px!important}
+  body.home #view .g57middle .g57rv > .g57reading {
+    display:flex!important;
+    flex-direction:row!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:6px!important;
+    min-height:0!important;height:auto!important;margin:0!important;padding:2px!important;
+    font-size:clamp(10px,1.35vw,13px)!important;
+  }
+  body.home #view .g57middle .g57rv > .g57reading b {font-size:clamp(13px,1.8vw,16px)!important}
   body.home #view .g57middle .g57bms {
     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
     align-content:space-between!important;gap:1px 5px!important;padding:2px 4px!important;
@@ -1361,7 +1386,7 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body.home #view .g57balance b,body.home #view .g57gas b {font-size:13px!important;white-space:nowrap!important}
   body.home #view .g57bottom small {font-size:8px!important;line-height:1!important}
   body.home #view .g57gas .g57row {padding:0!important}
-  body.home #view .g57tankart img {max-height:30px!important}
+  body.home #view .g57tankart img {max-height:38px!important}
 }
 }
 </style></body></html>
