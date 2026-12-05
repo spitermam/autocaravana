@@ -1306,7 +1306,31 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
   body.home #view .g57bus svg {height:100%!important;min-height:0!important;margin:0!important}
   body.home #view .g57bus {justify-self:center!important;width:clamp(145px,24vw,240px)!important}
   body.home #view .g57middle {padding:4px 0 0!important;gap:7px!important;align-items:stretch!important}
-  body.home #view .g57middle .g57rv {display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;gap:2px!important}
+  body.home #view .g57middle :is(.g57battery,.g57rv) {
+    display:grid!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    transform:none!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.home #view .g57middle .g57battery {grid-template-rows:minmax(0,1fr)!important}
+  body.home #view .g57middle .g57rv {grid-template-rows:minmax(0,1fr) auto!important;gap:2px!important}
+  body.home #view .g57middle :is(.g57battery,.g57rv) > img.g57art {
+    display:block!important;
+    position:static!important;
+    width:100%!important;
+    height:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    max-width:100%!important;
+    max-height:100%!important;
+    object-fit:contain!important;
+    transform:none!important;
+    margin:0!important;
+  }
   body.home #view .g57middle .g57rv > .g57reading {min-height:0!important;height:auto!important;margin:0!important;padding:2px!important}
   body.home #view .g57middle .g57bms {
     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
