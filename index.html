@@ -1533,6 +1533,64 @@ html body[data-tab="2"] main #view#view#view#view#view#view#view#view#view#view#
     }
   }
 }
+@layer battery-detail-ornaments {
+  body[data-tab="2"] #view .battery-page .battery {
+    position:relative;
+    isolation:isolate;
+    background:
+      radial-gradient(ellipse at 29% 42%,#206da555 0%,transparent 51%),
+      radial-gradient(ellipse at 77% 40%,#82ab2b22 0%,transparent 49%),
+      repeating-linear-gradient(128deg,#a4d5ff06 0 1px,transparent 1px 5px),
+      linear-gradient(155deg,#173951,#0b1c2b 59%,#07111d)!important;
+  }
+  body[data-tab="2"] #view .battery-page .battery::before {
+    content:'';
+    position:absolute;
+    inset:5px;
+    pointer-events:none;
+    background:
+      linear-gradient(90deg,#ffdf81,#c8862e) left top/18px 2px no-repeat,
+      linear-gradient(#ffdf81,#c8862e) left top/2px 15px no-repeat,
+      linear-gradient(270deg,#ffdf81,#c8862e) right top/18px 2px no-repeat,
+      linear-gradient(#ffdf81,#c8862e) right top/2px 15px no-repeat,
+      linear-gradient(90deg,#ffdf81,#c8862e) left bottom/18px 2px no-repeat,
+      linear-gradient(0deg,#ffdf81,#c8862e) left bottom/2px 15px no-repeat,
+      linear-gradient(270deg,#ffdf81,#c8862e) right bottom/18px 2px no-repeat,
+      linear-gradient(0deg,#ffdf81,#c8862e) right bottom/2px 15px no-repeat;
+  }
+  body[data-tab="2"] #view .battery-page .battery > h2 {
+    color:#ffe8b1!important;
+    text-shadow:0 1px 2px #000,0 0 9px #f4bc4b20;
+  }
+  body[data-tab="2"] #view .battery-detail-main > img {
+    filter:drop-shadow(0 4px 10px #22a8ff55);
+  }
+  body[data-tab="2"] #view .battery-detail-main .battery-charge-dial {
+    box-shadow:0 0 0 1px #fff3b7,0 0 0 4px #a76f35,0 0 0 5px #ffe0a877,0 0 14px #9bfe6a52,
+      inset 0 0 4px #efff9790;
+  }
+  body[data-tab="2"] #view .battery-summary-data .g57row {
+    position:relative;
+    isolation:isolate;
+    box-shadow:inset 0 1px 2px #e6c98233,inset 0 -2px 6px #0004,0 2px 5px #0003!important;
+  }
+  body[data-tab="2"] #view .battery-summary-data .g57row::before {
+    content:'';
+    position:absolute;
+    inset:2px 3px auto auto;
+    width:6px;
+    height:2px;
+    border-radius:1px;
+    background:#e9ba62a6;
+    pointer-events:none;
+  }
+  body[data-tab="2"] #view .battery-bottom > .panel {
+    background:
+      linear-gradient(110deg,#3b608327,transparent 49%,#d19e3910),
+      repeating-linear-gradient(135deg,#a8d1ff04 0 1px,transparent 1px 5px),
+      linear-gradient(155deg,#142e42,#081827 80%)!important;
+  }
+}
 </style><style id="home-phone-landscape">
 @layer home-phone-landscape {
 @media (orientation:landscape) and (max-height:460px) and (pointer:coarse) {
