@@ -28,7 +28,7 @@ html body[data-tab="7"] #view .air-gold .air-modes button{min-height:58px!import
 
 html body #nav#nav#nav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;width:100%!important;box-sizing:border-box!important}
 html body #nav#nav#nav>button{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important}
-html body #nav#nav#nav>button.air-nav{order:5!important}html body #nav#nav#nav>button:nth-child(6){order:6!important}
+html body #nav#nav#nav>button:nth-child(-n+4){order:0!important}html body #nav#nav#nav>button.air-nav{order:4!important}html body #nav#nav#nav>button:nth-child(5){order:5!important}html body #nav#nav#nav>button:nth-child(6){order:6!important}
 html body[data-tab="7"] #view#view#view{width:100%!important;max-width:100%!important;min-width:0!important;overflow-y:auto!important;box-sizing:border-box!important}
 html body[data-tab="7"] #view .air-gold{gap:clamp(3px,.7dvh,8px);padding:clamp(5px,1dvh,12px)}
 html body[data-tab="7"] #view .air-art{max-height:clamp(48px,12dvh,115px)}
