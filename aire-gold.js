@@ -77,6 +77,15 @@ html body #nav#nav#nav#nav#nav#nav>button{width:100%!important;min-width:0!impor
 html body[data-tab="7"] main #view#view#view#view#view#view#view#view{left:var(--airMenuL,5.4vw)!important;right:var(--airMenuR,5.4vw)!important;width:auto!important;max-width:none!important;min-width:0!important}
 html body[data-tab="7"] main #view .air-gold{width:100%!important;max-width:100%!important;box-sizing:border-box!important;zoom:1!important;transform:none!important;margin:0!important}
 }
+
+/* V2.22 reference-inspired metallic finish */
+html body[data-tab="7"] main #view .air-gold{background:radial-gradient(ellipse at 35% 15%,#103650,#020910 65%)!important;border:4px solid #e8ad35!important;box-shadow:inset 0 0 0 2px #fff3ad,inset 0 0 12px #bd7928,0 0 8px #f6bd46!important}
+html body[data-tab="7"] main #view .air-gold .air-box{background:linear-gradient(145deg,#102839,#020910 70%)!important;border-color:#e9bb59!important}
+html body[data-tab="7"] main #view .air-gold button:not(:disabled):not(.chosen){background:linear-gradient(145deg,#49300d,#0c1015 25%,#02070c 70%,#63400e)!important;box-shadow:inset 0 0 0 1px #fff1ae,inset 0 0 7px #c28a30!important}
+html body[data-tab="7"] main #view .air-gold button.chosen{background:radial-gradient(ellipse,#125d99,#03182d)!important;border-color:#9cecff!important;box-shadow:inset 0 0 9px #00bfff,0 0 6px #00aaff!important}
+html body[data-tab="7"] main #view .air-gold .air-device{border:0!important;background:transparent!important;box-shadow:none!important}
+html body[data-tab="7"] main #view .air-gold .air-power button{border:1px solid #dcb35b!important;border-radius:14px!important}
+html body[data-tab="7"] main #view .air-gold .air-result{background:linear-gradient(120deg,#071d19,#020c0c)!important}
 `;document.head.append(css);
 const art='<svg class="air-art" viewBox="0 0 280 105" aria-label="Aire acondicionado y BroadLink"><defs><linearGradient id="airmetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#9aa9b9"/><stop offset="1" stop-color="#344252"/></linearGradient><linearGradient id="airblack" x2="0" y2="1"><stop stop-color="#53617b"/><stop offset=".4" stop-color="#0b101d"/><stop offset="1" stop-color="#02040a"/></linearGradient></defs><path d="M12 20 Q20 9 44 8 L146 15 Q166 19 166 32 L156 65 Q150 78 128 79 L31 69 Q9 64 9 48Z" fill="url(#airmetal)" stroke="#d7e4f2"/><path d="M18 29 L156 35 L151 47 L17 40Z" fill="#101722"/><path d="M34 66 L26 95 M65 72 L61 99 M100 75 L103 100 M132 75 L143 97" stroke="#27bfff" stroke-width="4" opacity=".8"/><ellipse cx="225" cy="73" rx="43" ry="17" fill="#050914" stroke="#7798c8"/><path d="M182 68 Q183 40 225 39 Q266 40 268 68 Q225 88 182 68" fill="url(#airblack)" stroke="#8193b1"/><circle cx="225" cy="53" r="2" fill="#38baff"/><path d="M209 29 Q225 15 241 29 M216 34 Q225 26 234 34" fill="none" stroke="#38baff" stroke-width="3"/></svg>';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
