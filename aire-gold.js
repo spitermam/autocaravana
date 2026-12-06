@@ -173,6 +173,11 @@ html body[data-tab="7"] #view#view#view#view#view#view .air-device .air-art{widt
 html body[data-tab="7"] #view#view#view#view#view#view .air-device{gap:2px!important}
 @media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view .air-device{display:grid!important;grid-template-columns:1.6fr 1fr;align-items:center}.air-device .air-visual{max-height:20dvh}.air-broad svg{width:90%;max-height:13dvh}}
 @media(orientation:landscape){html body[data-tab="7"] #view#view#view#view#view#view .air-device .air-visual{max-height:30dvh}.air-broad svg{max-height:15dvh}}
+
+/* Larger touch target for safety unlock */
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;gap:6px!important}
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions button:last-child{min-height:48px!important;height:auto!important;padding:8px 6px!important;font-size:clamp(13px,2.8vw,20px)!important;line-height:1.15!important;touch-action:manipulation;border:2px solid #ffd36a!important}
+@media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions button:last-child{min-height:56px!important}}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
