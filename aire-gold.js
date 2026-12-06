@@ -139,6 +139,15 @@ html body[data-tab="7"] #view#view#view#view#view#view .air-modes button{min-hei
 html body[data-tab="7"] #view#view#view#view#view#view .air-head{flex-wrap:nowrap!important}
 html body[data-tab="7"] #view#view#view#view#view#view .air-head h2{font-size:clamp(12px,3.5vw,19px)!important}
 }
+
+html body[data-tab="7"] #view#view#view#view#view#view .air-power button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:3px!important;line-height:1!important;overflow:hidden!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-power-art{height:65%!important;max-height:65%!important;min-height:0!important;margin:0!important;object-fit:contain!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-modes button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;line-height:1!important;overflow:hidden!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-modes .air-symbol{display:flex!important;align-items:center!important;justify-content:center!important;height:55%!important;min-height:0!important;margin:0!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-mode-art{height:100%!important;width:auto!important;max-width:100%!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-gold{background:radial-gradient(ellipse at 30% 0,#124e78 0,transparent 38%),linear-gradient(145deg,#020910,#031625 45%,#010408)!important;border-color:#ffc34a!important;box-shadow:inset 0 0 0 2px #fff3b1,inset 0 0 12px #e6a123,0 0 9px #ffb52e!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-gold button.chosen{border-color:#b9f4ff!important;box-shadow:inset 0 0 10px #00aaff,0 0 5px #00bfff!important;background:radial-gradient(ellipse,#0869b5,#020b1a)!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-temp button{color:#ffe27a!important;background:linear-gradient(180deg,#f9c45d,#553000 32%,#120900 65%,#f1ae29)!important;text-shadow:0 0 5px #ffbb32}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
