@@ -94,6 +94,14 @@ html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view>
 
 .air-gold .air-art.air-stopped{filter:none;clip-path:inset(0)}
 @media(orientation:landscape){html body[data-tab="7"] #view#view#view#view#view#view#view#view#view#view .air-gold{gap:3px!important;padding:7px!important;align-content:start!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-modes button{height:clamp(28px,7dvh,48px)!important;min-height:0!important;max-height:48px!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-box{padding:4px!important;gap:3px!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-art{height:clamp(45px,15dvh,100px)!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-power button{height:clamp(44px,13dvh,85px)!important;min-height:0!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-actions button,html body[data-tab="7"] #view#view#view#view .air-gold .air-speeds button{min-height:0!important;height:auto!important;padding:3px!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-result{padding:3px!important}}
+
+/* V2.26 balanced controls */
+html body[data-tab="7"] #view#view#view#view .air-gold .air-modes button{font-size:clamp(10px,2.1dvh,16px)!important}
+html body[data-tab="7"] #view#view#view#view .air-gold .air-modes .air-symbol{font-size:clamp(22px,4.5dvh,36px)!important}
+html body[data-tab="7"] #view#view#view#view .air-gold .air-speeds button,html body[data-tab="7"] #view#view#view#view .air-gold .air-actions button{font-size:clamp(11px,2.3dvh,17px)!important;min-height:clamp(25px,5dvh,38px)!important}
+html body[data-tab="7"] #view#view#view#view .air-gold .air-power .air-symbol{font-size:clamp(22px,4.5dvh,38px)!important}
+@media(orientation:portrait){html body[data-tab="7"] #view#view#view#view .air-gold .air-number{font-size:clamp(34px,10vw,58px)!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-power button{height:clamp(58px,11dvh,100px)!important;min-height:0!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-modes button{min-height:58px!important}}
+@media(orientation:landscape){html body[data-tab="7"] #view#view#view#view .air-gold .air-number{font-size:clamp(25px,7dvh,48px)!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-modes button{height:clamp(34px,9dvh,58px)!important;max-height:58px!important}html body[data-tab="7"] #view#view#view#view .air-gold .air-power button{height:clamp(38px,12dvh,72px)!important}}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-original.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
