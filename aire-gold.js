@@ -52,6 +52,23 @@ html body[data-tab="7"] #view .air-gold .air-power button:first-child:not(:disab
 html body[data-tab="7"] #view .air-gold .air-power button:last-child .air-symbol{background:radial-gradient(circle,#475461,#101820 65%,#9ca8b6);color:#e1e8ef;text-shadow:none}
 html body[data-tab="7"] #view .air-gold input[type=range]{appearance:none;height:7px;border-radius:10px;background:linear-gradient(90deg,#00aaff,#c7e9ff);box-shadow:0 0 5px #00aaff}
 html body[data-tab="7"] #view .air-gold input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff0b0;background:radial-gradient(circle at 30% 25%,#fff5b9,#dba43c 45%,#83500c);box-shadow:0 2px 4px #000}
+
+/* V2.20: stable menu order; responsive Air panel */
+html body #nav#nav#nav#nav>button:nth-child(1){order:0!important}
+html body #nav#nav#nav#nav>button:nth-child(2){order:1!important}
+html body #nav#nav#nav#nav>button:nth-child(3){order:2!important}
+html body #nav#nav#nav#nav>button:nth-child(6){order:3!important}
+html body #nav#nav#nav#nav>button.air-nav{order:4!important}
+html body #nav#nav#nav#nav>button:nth-child(4){order:5!important}
+html body #nav#nav#nav#nav>button:nth-child(7){order:6!important}
+html body #nav#nav#nav#nav>button:nth-child(5){display:none!important}
+html body[data-tab="7"] #view .air-gold{min-width:0;max-width:100%;border-radius:16px;background:radial-gradient(ellipse at 50% 0,#17416a,#030b15 70%);box-shadow:inset 0 0 0 1px #fff0ae,inset 0 0 14px #b7843544!important}
+html body[data-tab="7"] #view .air-gold .air-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+html body[data-tab="7"] #view .air-gold .air-box{min-width:0;border-radius:12px}
+html body[data-tab="7"] #view .air-gold .air-head{justify-content:space-between}
+html body[data-tab="7"] #view .air-gold .air-number{font-variant-numeric:tabular-nums}
+@media(orientation:portrait){html body[data-tab="7"] #view .air-gold .air-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html body[data-tab="7"] #view .air-gold .air-main .air-device{grid-column:1/-1}html body[data-tab="7"] #view .air-gold .air-main .air-box:nth-child(2){grid-column:1/-1}html body[data-tab="7"] #view .air-gold .air-main .air-box:nth-child(3){grid-column:1/-1}html body[data-tab="7"] #view .air-gold .air-power{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){html body[data-tab="7"] #view .air-gold{gap:3px;padding:5px}html body[data-tab="7"] #view .air-gold .air-art{max-height:52px}html body[data-tab="7"] #view .air-gold .air-number{font-size:30px}html body[data-tab="7"] #view .air-gold .air-symbol{font-size:19px}}
 `;document.head.append(css);
 const art='<svg class="air-art" viewBox="0 0 280 105" aria-label="Aire acondicionado y BroadLink"><defs><linearGradient id="airmetal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#9aa9b9"/><stop offset="1" stop-color="#344252"/></linearGradient><linearGradient id="airblack" x2="0" y2="1"><stop stop-color="#53617b"/><stop offset=".4" stop-color="#0b101d"/><stop offset="1" stop-color="#02040a"/></linearGradient></defs><path d="M12 20 Q20 9 44 8 L146 15 Q166 19 166 32 L156 65 Q150 78 128 79 L31 69 Q9 64 9 48Z" fill="url(#airmetal)" stroke="#d7e4f2"/><path d="M18 29 L156 35 L151 47 L17 40Z" fill="#101722"/><path d="M34 66 L26 95 M65 72 L61 99 M100 75 L103 100 M132 75 L143 97" stroke="#27bfff" stroke-width="4" opacity=".8"/><ellipse cx="225" cy="73" rx="43" ry="17" fill="#050914" stroke="#7798c8"/><path d="M182 68 Q183 40 225 39 Q266 40 268 68 Q225 88 182 68" fill="url(#airblack)" stroke="#8193b1"/><circle cx="225" cy="53" r="2" fill="#38baff"/><path d="M209 29 Q225 15 241 29 M216 34 Q225 26 234 34" fill="none" stroke="#38baff" stroke-width="3"/></svg>';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
@@ -61,6 +78,6 @@ window.airSend=(cmd)=>{if(!online()||waiting)return;cmd=cmd||(['COOL','HEAT'].in
 function attach(){if(session===ctl)return;session=ctl;sub=false;waiting=null;checked=false;if(!session)return;const x=session;const subscribe=()=>{sub=false;x.subscribe('truma/aire/resultado',{qos:1},(e,g)=>{if(session!==x)return;sub=!e&&!!g?.length&&g[0].qos<128;if(sub&&!waiting)info='Control disponible · comprueba BroadLink';draw()})};x.on('connect',subscribe);x.on('close',()=>{if(session===x){sub=false;waiting=null;info='Conexión perdida; estado no confirmado';draw()}});x.on('message',(k,v,p)=>{if(session!==x||k!=='truma/aire/resultado'||p.retain||!waiting)return;const value=v.toString(),prefix=waiting.cmd+':';if(!value.startsWith(prefix))return;const result=value.slice(prefix.length);if(!['ACEPTADO','ERROR','BLOQUEADO','INVALIDO','OCUPADO'].includes(result))return;const cmd=waiting.cmd;waiting=null;info=result==='ACEPTADO'?(cmd==='AUTH'?'BroadLink autenticado':'Orden aceptada: '+cmd+' · estado físico no confirmado'):'Orden '+result.toLowerCase();draw()});if(x.connected)subscribe()}
 const oldRender=render;render=function(i,scroll=true){if(i!==7){oldRender(i,scroll);return}active=7;document.body.dataset.tab='7';document.body.classList.remove('home');document.querySelectorAll('#nav button').forEach((b,j)=>{b.classList.toggle('active',b.classList.contains('air-nav'));b.setAttribute('aria-current',b.classList.contains('air-nav')?'page':'false')});draw();if(scroll)window.scrollTo(0,0)};
 const oldRefresh=refresh;refresh=function(){if(active===7){draw();return}oldRefresh()};
-const b=document.createElement('button');b.className='air-nav';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>Aire';b.onclick=()=>render(7);document.getElementById('nav').append(b);
+const b=document.createElement('button');b.className='air-nav';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>Aire';b.onclick=()=>render(7);document.getElementById('nav').append(b);b.setAttribute('aria-label','Aire acondicionado');
 setInterval(()=>{attach();if(waiting&&Date.now()>waiting.until){waiting=null;info='Sin respuesta; comprueba antes de repetir';draw()}},500);attach();
 })();
