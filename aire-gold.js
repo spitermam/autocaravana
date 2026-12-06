@@ -115,6 +115,18 @@ html body[data-tab="7"] #view#view#view#view#view#view .air-device .air-art{widt
 html body[data-tab="7"] #view#view#view#view#view#view .air-modes,html body[data-tab="7"] #view#view#view#view#view#view .air-speeds,html body[data-tab="7"] #view#view#view#view#view#view .air-actions,html body[data-tab="7"] #view#view#view#view#view#view .air-result,html body[data-tab="7"] #view#view#view#view#view#view .air-gold>h3{grid-column:2/-1}
 html body[data-tab="7"] #view#view#view#view#view#view .air-gold>small{grid-column:1/-1}
 }
+
+html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view>.air-gold{zoom:1!important;height:100%!important;min-height:0!important;overflow:hidden!important;display:grid!important;box-sizing:border-box!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-gold .air-mode-art{flex-shrink:0;width:clamp(20px,4dvh,38px)!important;height:clamp(20px,4dvh,38px)!important}
+@media(orientation:landscape){
+html body[data-tab="7"] #view#view#view#view#view#view .air-gold{grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto auto!important;gap:3px!important;padding:5px!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-box{min-height:0!important;padding:3px!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-temp button{height:clamp(24px,7dvh,50px)!important;min-height:0!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-modes button{height:clamp(25px,8dvh,50px)!important;min-height:0!important;flex-direction:column!important;gap:0!important;padding:1px!important;font-size:clamp(8px,2.4dvh,15px)!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-power button{height:clamp(30px,10dvh,65px)!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-gold>small{font-size:clamp(7px,1.8dvh,12px)!important;line-height:1.05!important}
+}
+@media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view .air-gold{align-content:space-between!important;gap:5px!important}html body[data-tab="7"] #view#view#view#view#view#view .air-main{display:grid!important;grid-template-columns:1fr 1fr!important}html body[data-tab="7"] #view#view#view#view#view#view .air-main .air-box:nth-child(2),html body[data-tab="7"] #view#view#view#view#view#view .air-main .air-box:nth-child(3){grid-column:1/-1!important}}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
