@@ -186,6 +186,13 @@ html body[data-tab="7"] #view#view#view#view#view#view#view .air-main .air-box:n
 html body[data-tab="7"] #view#view#view#view#view#view#view .air-gold input[type=range]{margin:4px 0!important;min-height:6px}
 @media(orientation:landscape){html body[data-tab="7"] #view#view#view#view#view#view#view .air-gold{grid-template-rows:auto minmax(66px,1fr) auto auto auto auto auto auto!important;gap:4px!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-modes button{height:clamp(34px,9dvh,64px)!important;max-height:none!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-temp button{height:clamp(26px,7dvh,52px)!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-number{font-size:clamp(24px,6dvh,48px)!important}}
 @media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view#view .air-modes button{height:8dvh!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-speeds button{min-height:44px!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-power button{height:9dvh!important}}
+
+/* V2.39: separate airflow and fit entire panel */
+html body[data-tab="7"] #view#view#view#view#view#view#view#view .air-device .air-art{clip-path:polygon(0 0,100% 0,100% 46%,75% 64%,28% 64%,0 60%)!important;mask-image:none!important;object-fit:contain!important}
+.air-device .air-flow{display:none;top:56%;height:35%;left:22%;right:18%}
+.air-device .air-visual.running .air-flow{display:block;opacity:1}
+.air-device .air-flow i{background:linear-gradient(180deg,#efffff,#00c8ff 20%,#006aff 60%,transparent);filter:drop-shadow(0 0 7px #00aaff);border-radius:0 0 90% 90%}
+@media(orientation:landscape){html body[data-tab="7"] #view#view#view#view#view#view#view#view .air-gold{gap:3px!important;grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto auto!important}html body[data-tab="7"] #view#view#view#view#view#view#view#view .air-modes button{height:7dvh!important}html body[data-tab="7"] #view#view#view#view#view#view#view#view .air-actions button{min-height:44px!important;padding:4px!important}html body[data-tab="7"] #view#view#view#view#view#view#view#view .air-broad svg{max-height:12dvh}}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
