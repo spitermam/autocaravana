@@ -127,6 +127,18 @@ html body[data-tab="7"] #view#view#view#view#view#view .air-power button{height:
 html body[data-tab="7"] #view#view#view#view#view#view .air-gold>small{font-size:clamp(7px,1.8dvh,12px)!important;line-height:1.05!important}
 }
 @media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view .air-gold{align-content:space-between!important;gap:5px!important}html body[data-tab="7"] #view#view#view#view#view#view .air-main{display:grid!important;grid-template-columns:1fr 1fr!important}html body[data-tab="7"] #view#view#view#view#view#view .air-main .air-box:nth-child(2),html body[data-tab="7"] #view#view#view#view#view#view .air-main .air-box:nth-child(3){grid-column:1/-1!important}}
+
+html body[data-tab="7"] #view#view#view#view#view#view .air-temp button{display:grid!important;place-items:center!important;padding:0!important;line-height:1!important;font-size:clamp(22px,6dvh,42px)!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-actions button{width:100%!important;min-width:0!important;font-size:clamp(10px,2.7vw,15px)!important;white-space:normal!important;padding:4px!important}
+@media(orientation:portrait){
+html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view>.air-gold{height:auto!important;min-height:100%!important;overflow:visible!important;zoom:var(--airFit,1)!important;align-content:start!important;gap:4px!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-art{max-height:17dvh!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-power button{height:8dvh!important;min-height:0!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-modes button{min-height:0!important;height:7dvh!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-head{flex-wrap:nowrap!important}
+html body[data-tab="7"] #view#view#view#view#view#view .air-head h2{font-size:clamp(12px,3.5vw,19px)!important}
+}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
