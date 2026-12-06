@@ -178,6 +178,14 @@ html body[data-tab="7"] #view#view#view#view#view#view .air-device{gap:2px!impor
 html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;gap:6px!important}
 html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions button:last-child{min-height:48px!important;height:auto!important;padding:8px 6px!important;font-size:clamp(13px,2.8vw,20px)!important;line-height:1.15!important;touch-action:manipulation;border:2px solid #ffd36a!important}
 @media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view#view .air-actions button:last-child{min-height:56px!important}}
+
+/* Improved control spacing and unclipped device */
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-device .air-art{object-fit:contain!important;object-position:center top!important;clip-path:none!important;mask-image:linear-gradient(black 0 62%,transparent 79%);max-height:100%!important}
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-temp{min-height:0;gap:6px}
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-main .air-box:nth-child(2){align-content:center!important;overflow:hidden;padding:5px!important}
+html body[data-tab="7"] #view#view#view#view#view#view#view .air-gold input[type=range]{margin:4px 0!important;min-height:6px}
+@media(orientation:landscape){html body[data-tab="7"] #view#view#view#view#view#view#view .air-gold{grid-template-rows:auto minmax(66px,1fr) auto auto auto auto auto auto!important;gap:4px!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-modes button{height:clamp(34px,9dvh,64px)!important;max-height:none!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-temp button{height:clamp(26px,7dvh,52px)!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-number{font-size:clamp(24px,6dvh,48px)!important}}
+@media(orientation:portrait){html body[data-tab="7"] #view#view#view#view#view#view#view .air-modes button{height:8dvh!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-speeds button{min-height:44px!important}html body[data-tab="7"] #view#view#view#view#view#view#view .air-power button{height:9dvh!important}}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="aire-on.webp" alt="Aire acondicionado y BroadLink">';
 function online(){return sub&&session===ctl&&ctl?.connected&&ready&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
