@@ -1,0 +1,1 @@
+Subir la carpeta gold-reference al repositorio spitermam/autocaravana. Recursos recortados de la referencia aprobada. No sustituir index.html ni aire-gold.js. Requieren integración posterior; no son una aplicación funcional.
