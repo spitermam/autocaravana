@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{
   try{
    const r=await fetch(e.request,{cache:'no-store'});
    if(!r.ok)throw Error('network');
-   try{await c.put(p,r.clone());}catch{}
+   try{if(!u.search){await c.put(p,r.clone());}}catch{}
    return r;
   }catch{
    const cached=await c.match(p);
