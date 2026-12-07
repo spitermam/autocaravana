@@ -764,6 +764,7 @@ const solarWh=text=>{
   return match?Number(match[1].replace(',','.'))*(match[2].toLowerCase()==='kwh'?1000:1):null;
 };
 const solarDayPrefix='camper-solar-day:';
+const solarPeriodCache=new Map();
 const solarDays=new Map();
 const solarDateFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'});const solarDateKey=date=>solarDateFormatter.format(date);
 const readSolarDay=key=>{
@@ -793,11 +794,13 @@ function recordSolarDay(key,raw,at){
     if(Number.isFinite(value)&&value>values[i]){values[i]=value;changed=true}
   }
   if(changed){
+    solarPeriodCache.clear();
     solarDays.set(day,values);
     try{localStorage.setItem(solarDayPrefix+day,JSON.stringify(values))}catch{}
   }
 }
 function clearSolarDays(){
+  solarPeriodCache.clear();
   solarDays.clear();
   try{
     for(let i=localStorage.length-1;i>=0;i--){
@@ -822,6 +825,7 @@ const solarYearOpening={year:2026,through:'2026-12-04',wh:6340};
 const solarPeriod=annual=>{
   const date=new Date();
   const todayKey=solarDateKey(date);
+  const cacheId=(annual?'year:':'month:')+todayKey;const cached=solarPeriodCache.get(cacheId);if(cached&&Date.now()-cached.at<5000)return cached.value;
   const [year,month]=todayKey.split('-').map(Number);
   const opening=annual&&year===solarYearOpening.year&&todayKey>=solarYearOpening.through
     ?solarYearOpening:null;
@@ -835,7 +839,7 @@ const solarPeriod=annual=>{
   const text=wh>=1000
     ?(wh/1000).toLocaleString('es-ES',{maximumFractionDigits:5})+' kWh'
     :fmt(wh,' Wh');
-  return {text,wh};
+  const value={text,wh};for(const key of solarPeriodCache.keys())if(!key.endsWith(todayKey))solarPeriodCache.delete(key);solarPeriodCache.set(cacheId,{at:Date.now(),value});return value;
 };
 const solarMonth=()=>solarPeriod(false);
 const solarYear=()=>solarPeriod(true);
