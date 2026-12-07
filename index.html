@@ -787,7 +787,9 @@ function recordSolarDay(key,raw,at){
     :topic==='solar/acumulados'?[[3,solarWh(String(raw).match(/\bHOY:\s*([0-9.,]+\s*(?:kWh|Wh))/i)?.[1]??'')]]
     :[];
   if(!samples.some(([,value])=>Number.isFinite(value)&&value>=0))return;
-  const day=solarDateKey(new Date(at));
+  const date=new Date(at);
+  if(!Number.isFinite(date.getTime()))return;
+  const day=solarDateKey(date);
   const values=readSolarDay(day);
   let changed=false;
   // A zero aggregate must never erase same-day energy.
