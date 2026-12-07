@@ -756,7 +756,7 @@ const daily=()=>{const saved=readSolarDay(solarDateKey(new Date()));return solar
 const dailyText=()=>{let [a,b,d]=daily();if(![a,b,d].every(x=>x!==null))return '—';const gap=Math.max(0,solarDayWh(solarDateKey(new Date()))-a-b-d);return fmt(a+b)+' / '+fmt(d,' Wh')+(gap>0?' · +'+fmt(gap,' Wh')+' sin asignar':'')};
 const todaySolar=()=>fmt(solarDayWh(solarDateKey(new Date())),' Wh');
 const dc=()=>{const now=Date.now();const keys=['camper2/cargador/resumen','camper2/bateria/corriente'];if(status!=='MQTT CONECTADO'||!keys.every(k=>stamp[k]>0&&now-stamp[k]<120000))return null;let a=total(),b=unit(data[keys[0]],'W'),d=unit(data[keys[1]],'W');return [a,b,d].every(x=>Number.isFinite(x))&&a+b-d>=0?a+b-d:null};
-const total=()=>solar().every(x=>x!==null)?solar().reduce((a,b)=>a+b,0):null;
+const total=()=>{const values=solar();return values.every(x=>x!==null)?values.reduce((a,b)=>a+b,0):null;};
 const soc=()=>num(c('bateria/soc'),/^(\d+(?:[.,]\d+)?)/);
 const gasPct=()=>num(c('mopeka/porcentaje'),/^(\d+(?:[.,]\d+)?)/);
 const solarWh=text=>{
