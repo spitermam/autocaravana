@@ -827,6 +827,10 @@ const solarPeriod=annual=>{
     ?solarYearOpening:null;
   let wh=opening?.wh??0;
   const day=new Date(Date.UTC(year,annual?0:month-1,1,12));
+  const startKey=opening?opening.through:solarHistoryStart;
+  const startDate=new Date(startKey+'T12:00:00Z');
+  if(opening)startDate.setUTCDate(startDate.getUTCDate()+1);
+  if(startDate>day)day.setTime(startDate.getTime());
   while(day.toISOString().slice(0,10)<=todayKey){
     const key=day.toISOString().slice(0,10);
     if(!opening||key>opening.through)wh+=solarDayWh(key);
