@@ -775,7 +775,7 @@ const readSolarDay=key=>{
   const current=solarDays.get(key);
   return [0,1,2,3].map(i=>Math.max(
     Number.isFinite(saved?.[i])&&saved[i]>=0?saved[i]:0,
-    current?.[i]??0
+    Number.isFinite(current?.[i])&&current[i]>=0?current[i]:0
   ));
 };
 function recordSolarDay(key,raw,at){
