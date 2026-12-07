@@ -736,7 +736,7 @@ const solarPower=()=>solarSources.map((topic,i)=>{
   }
   return selected;
 });
-const solar=()=>solarPower().map(sample=>status==='MQTT CONECTADO'&&sample&&sample.at>0&&Date.now()-sample.at<120000&&stamp['camper2/'+sample.topic]===sample.at?sample.value:null);
+const solar=()=>{const now=Date.now();return solarPower().map(sample=>status==='MQTT CONECTADO'&&sample&&sample.at>0&&now-sample.at<120000&&stamp['camper2/'+sample.topic]===sample.at?sample.value:null);};
 const dailyReading=k=>{
   const key='camper2/'+k;
   const at=stamp[key]||snapshot[key]?.at;
