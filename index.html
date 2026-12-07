@@ -692,6 +692,9 @@ function cacheLabel(){
   const partial=savedTopics.length>0||retainedTopics.length>0;
   const format=at=>new Date(at).toLocaleString('es-ES');
 
+  const labelKey=JSON.stringify([recentAt,savedAt,savedTopics.map(k=>[k,snapshot[k].at]),retainedTopics]);
+  if(el.dataset.cacheLabelKey===labelKey)return;
+  el.dataset.cacheLabelKey=labelKey;
   if(recentAt){
     const reading=document.createElement('span');
     reading.textContent='ÚLTIMO DATO MQTT · '+format(recentAt);
