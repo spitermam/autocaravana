@@ -1,4 +1,4 @@
-const C='camper-v356-20261207-r2';
+const C='camper-v359-20261207-audit1';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
