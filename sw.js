@@ -1,4 +1,4 @@
-const C='camper-v345-20261207-r2';
+const C='camper-v350-20261207';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
@@ -13,11 +13,13 @@ self.addEventListener('fetch',e=>{
  if(e.request.mode!=='navigate')return;
  const u=new URL(e.request.url);
  if(u.origin!==self.location.origin)return;
+ const root=new URL('./',self.location).pathname;
+ if(![root,root+'index.html',root+'smart-display.html'].includes(u.pathname))return;
  const p=u.pathname.endsWith('/smart-display.html')?pages[1]:pages[0];
  e.respondWith((async()=>{
   const c=await caches.open(C);
   try{
-   const r=await fetch(e.request,{cache:'no-store'});
+   const r=await fetch(e.request,{cache:'reload'});
    if(!r.ok)throw Error('network');
    try{await c.put(p,r.clone());}catch{}
    return r;
