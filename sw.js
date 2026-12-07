@@ -1,1 +1,32 @@
-const C='camper-v345-20261207-r1';const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);for(const p of pages){const r=await fetch(p,{cache:'reload'});if(r.ok)await c.put(p,r)}await self.skipWaiting()})()));self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);await self.clients.claim()})()));self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const p=u.pathname.endsWith('/smart-display.html')?pages[1]:pages[0];e.respondWith((async()=>{const c=await caches.open(C);try{const r=await fetch(e.request,{cache:'no-store'});if(!r.ok)throw Error('network');await c.put(p,r.clone());return r}catch{return await c.match(p)||Response.error()}})())});
+const C='camper-v345-20261207-r2';
+const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(C);
+ for(const p of pages){const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await self.clients.claim();
+ for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
+})()));
+self.addEventListener('fetch',e=>{
+ if(e.request.mode!=='navigate')return;
+ const u=new URL(e.request.url);
+ if(u.origin!==self.location.origin)return;
+ const p=u.pathname.endsWith('/smart-display.html')?pages[1]:pages[0];
+ e.respondWith((async()=>{
+  const c=await caches.open(C);
+  try{
+   const r=await fetch(e.request,{cache:'no-store'});
+   if(!r.ok)throw Error('network');
+   try{await c.put(p,r.clone());}catch{}
+   return r;
+  }catch{
+   const cached=await c.match(p);
+   if(!cached)return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   const html=await cached.text();
+   const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · No se pudo descargar la página actual</div>';
+   return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+  }
+ })());
+});
