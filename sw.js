@@ -1,4 +1,4 @@
-const C='camper-v355-20261207';
+const C='camper-v356-20261207-r2';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
  e.respondWith((async()=>{
   const c=await caches.open(C);
   try{
-   const r=await fetch(e.request,{cache:'reload'});
+   const r=await fetch(e.request,{cache:'no-store'});
    if(!r.ok)throw Error('network');
    try{await c.put(p,r.clone());}catch{}
    return r;
