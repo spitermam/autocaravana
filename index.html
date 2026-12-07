@@ -674,7 +674,7 @@ let snapshot=Object.create(null), cachedShown=[], retainedReadings=Object.create
 try{const obj=JSON.parse(localStorage.getItem(cacheKey)||'{}');for(const k of cacheTopics){const x=obj[k];if(x&&typeof x.value==='string'&&x.value.length<=4096&&Number.isFinite(x.at)&&x.at>0&&x.at<=Date.now())snapshot[k]=x}}catch{}
 let snapshotTimer=null;function flushSnapshot(){if(snapshotTimer!==null){clearTimeout(snapshotTimer);snapshotTimer=null;}try{localStorage.setItem(cacheKey,JSON.stringify(snapshot))}catch{}}function saveReading(k,v,at){if(!cacheTopics.has(k)||v.length>4096)return;snapshot[k]={value:v,at};if(k.startsWith('camper2/'))recordSolarDay(k,v,at);if(snapshotTimer===null)snapshotTimer=setTimeout(flushSnapshot,1000);}document.addEventListener('visibilitychange',()=>{if(document.hidden&&snapshotTimer!==null)flushSnapshot()});window.addEventListener('pagehide',()=>{if(snapshotTimer!==null)flushSnapshot()});
 function clearReadings(){if(snapshotTimer!==null){clearTimeout(snapshotTimer);snapshotTimer=null;}snapshot=Object.create(null);retainedReadings=Object.create(null);try{localStorage.removeItem(cacheKey)}catch{}}
-const get=k=>{if(Date.now()-(stamp[k]||0)<120000)return data[k];const x=snapshot[k];if(x){cachedShown.push(x.at);return x.value}return retainedReadings[k]};
+const get=k=>{if(status==='MQTT CONECTADO'&&stamp[k]>0&&Date.now()-stamp[k]<120000)return data[k];const x=snapshot[k];if(x){cachedShown.push(x.at);return x.value}return retainedReadings[k]};
 function cacheLabel(){
   const el=document.getElementById('cacheStatus');
   if(!el)return;
