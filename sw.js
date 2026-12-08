@@ -1,6 +1,6 @@
-const C='camper-v420-20261208';
+const C='camper-v432-20261208';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
-const alertModule=new URL('./alerts/engine.mjs?v=420',self.location).href;
+const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
  for(const p of [...pages,alertModule]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}

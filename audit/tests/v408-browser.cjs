@@ -24,14 +24,14 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
       catch{return r.fulfill({status:404})}
     });
     await c.addInitScript(()=>{
-      let now=Date.parse('2026-12-08T22:59:40Z');
+      let now=Number(sessionStorage.getItem('test-now'))||Date.parse('2026-12-08T22:59:40Z');
       localStorage.setItem('camperTuyaKey','test-only');
       window.poll30=[];
       const interval=window.setInterval.bind(window);
       window.setInterval=(fn,ms,...a)=>{if(ms===30000)poll30.push(fn);return interval(fn,ms,...a);};
       const Real=Date;
       window.Date=class extends Real{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}};
-      window.advance=n=>now+=n;
+      window.advance=n=>{now+=n;sessionStorage.setItem('test-now',String(now));return now};
       window.fake=[];
       window.mqtt={connect(url,options){
         const e={}, sent=[],subs=[];
@@ -184,6 +184,60 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
     assert.deepEqual(result.pre,[1128,4090,10420]);assert.deepEqual(result.midnight,[0,4090,10420]);assert.deepEqual(result.midnightZero,[0,4090,10420]);
     assert(result.noReplayCommand&&result.oldAckBlocked&&result.newAckCleared);
     assert.deepEqual(result.commands,[{topic:'truma/control/agua',value:'ON',opt:{qos:1,retain:false}}]);
+    const restoredDate=await p.evaluate(()=>{
+      advance(Date.parse('2026-12-31T22:59:40Z')-Date.now());
+      const x=fake[0]; const msg=(topic,value,timestamp=Date.now()/1000,retain=false)=>x.emit('message','camper2/'+topic,value,{retain,properties:{userProperties:{timestamp}}});
+      for(const [k,v] of Object.entries({'mppt50/resumen':'30 W | 20 Wh','mppt/resumen':'10 W | 25 Wh','shunt/resumen':'5 W | 15 Wh','cargador/resumen':'Conectado | 12 W','bateria/corriente':'+4 A | +40 W | CARGA'}))msg(k,v);
+      msg('solar/acumulados','HOY:60Wh | MES:9,22kWh | AÑO:15,42kWh');
+      render(0);
+      assertFixture();
+      advance(1000);
+      // An undated observation and a retained replay must not displace trusted cached power.
+      x.emit('message','camper2/mppt50/resumen','99 W | 100 Wh',{retain:false});
+      msg('mppt50/resumen','0 W | 1 Wh',Date.now()/1000,true);
+      // This is the handler used by visibility/pagehide in the running app.
+      window.dispatchEvent(new Event('pagehide'));
+      function assertFixture(){if(!document.querySelector('.g57 animateMotion[repeatCount="indefinite"]'))throw Error('fixture did not render live wires')}
+      return solarDateKey(new Date());
+    });
+    assert.equal(restoredDate,'2026-12-31');
+    await p.reload({waitUntil:'load'});
+    await p.waitForFunction(()=>document.querySelector('.g57 [data-flow-point][transform]'));
+    const readRestore=()=>p.evaluate(()=>{
+      const view=document.querySelector('.g57');
+      const path=view.querySelector('.g57brightarrow[data-flow-point][transform]');
+      return {title:view.querySelector('h2').textContent,w:view.querySelector('.g57sources .g57reading').innerText,
+       restored:view.querySelectorAll('path[data-flow-saved]').length,moving:view.querySelectorAll('animateMotion[repeatCount="indefinite"]').length,
+       pv:[...view.querySelectorAll('.g57drop[data-flow-saved].lit .pvChevrons')].map(e=>getComputedStyle(e).animationName),
+       frozen:path?.getAttribute('transform')??null,savedLabel:document.querySelector('#cacheStatus')?.textContent,
+       led:[...view.querySelectorAll('[data-led],[data-on]')].map(e=>e.dataset.led??e.dataset.on),
+       totals:[solarDayWh(solarDateKey(new Date())),solarMonth().wh,solarYear().wh]};
+    });
+    const restore=await readRestore();
+    assert.match(restore.title,/DATOS GUARDADOS/);
+    assert.match(restore.savedLabel,/DATOS GUARDADOS/);
+    assert.match(restore.w,/30 W/);
+    assert(restore.restored>=3);assert.equal(restore.moving,0);
+    assert.deepEqual(restore.pv,['none','none','none']);
+    assert.deepEqual(restore.led,['0','0','off','off','off']);
+    assert.deepEqual(restore.totals,[60,9220,15420]);
+    assert.match(restore.frozen,/^translate\([0-9.-]+ [0-9.-]+\) rotate\([0-9.-]+\)$/,'frozen chevron is positioned on its path');
+    await p.waitForTimeout(140);assert.equal((await readRestore()).frozen,restore.frozen);
+    await p.evaluate(()=>{advance(20000);refresh()});
+    const newYear=await readRestore();
+    assert.deepEqual(newYear.totals,[0,0,0]);
+    assert(newYear.restored>0,'prior observations are displayed only as frozen wire overlays');
+    await p.evaluate(()=>{advance(16*60000);refresh()});
+    const expired=await readRestore();
+    assert.equal(expired.restored,0);assert.equal(expired.moving,0);
+    const trim=await p.evaluate(()=>{
+      connect('fixture-read');const x=fake.at(-1);x.emit('connect');
+      const msg=(topic,value)=>x.emit('message','camper2/'+topic,value,{retain:false,properties:{userProperties:{timestamp:String(Date.now()/1000)}}});
+      msg('solar/acumulados','HOY:50Wh | MES:50Wh | AÑO:50Wh');
+      advance(Date.parse('2027-01-31T23:00:00Z')-Date.now());refresh();
+      return [solarDayWh(solarDateKey(new Date())),solarMonth().wh,solarYear().wh];
+    });
+    assert.deepEqual(trim,[0,0,50]);
     assert.deepEqual(errors,[]);
     console.log(`✓ ${engine.name()} ${width}×${height}: LEDs y cables, reconexión MQTT, ciclos M5Stack, medianoche y rechazo de estados/confirmaciones antiguos`);
     await c.close();

@@ -86,7 +86,7 @@ const run=async()=>{
     for(const k of ['wires','scroll'])assert.deepEqual(before[k],after[k],mode+': Home telemetry '+k);
     const geom=a=>a.elements.filter(e=>/g57(bus|out|wires)|v325-battery/.test(e[1])).map(e=>e[2]);
     assert.deepEqual(geom(before),geom(after),mode+': Home geometry after telemetry');
-    for(const tab of process.env.SPITY_STATIC==='1'?[]:[0,1,3,6,7]){
+    for(const tab of process.env.SPITY_STATIC==='1'?[]:[0,1,2,3,4,5,6,7]){
      await cur.locator('#nav button').nth(tab).evaluate(b=>b.click());
      await cur.waitForTimeout(420);
      const start=await snapshot(cur);

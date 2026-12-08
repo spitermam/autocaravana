@@ -21,10 +21,10 @@ test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
 });
 test('BroadLink: solo confirmación nueva; al desconectar invalida la indicación local',()=>{
  const js=fs.readFileSync('aire-gold.js','utf8');
- const r=new Function(`let active=7,ready=true,render=()=>{},refresh=()=>{},n=0,c=0;${read('function hasPacketTimestamp','const cacheTopics')}const actual=k=>k==='conexion'?'ONLINE':'ON',window={},e={},ctl={connected:true,on:(k,f)=>e[k]=f,subscribe:(k,p,cb)=>{c++;cb(null,[{qos:1}])},publish:()=>n++};const root={dataset:{},querySelector:()=>root},nav={append(){}};const document={head:{append(){}},body:{},createElement:()=>({setAttribute(){}}),querySelector:()=>null,getElementById:k=>k==='nav'?nav:root,addEventListener(){}};const addEventListener=()=>{},setInterval=()=>{},MutationObserver=class{observe(){}},ResizeObserver=MutationObserver;
+ const r=new Function(`let active=7,ready=true,render=()=>{},refresh=()=>{},n=0,c=0;${read('function hasPacketTimestamp','const cacheTopics')}const actual=k=>k==='conexion'?'ONLINE':'ON',window={},e={},ctl={connected:true,on:(k,f)=>e[k]=f,subscribe:(k,p,cb)=>{c++;cb(null,[{qos:1}])},publish:()=>n++};const root={dataset:{},querySelector:()=>root},nav={append(){}};const document={head:{append(){}},body:{},createElement:()=>({setAttribute(){}}),querySelector:()=>null,getElementById:k=>k==='nav'?nav:root,addEventListener(){}};let tick=null;const setTimeout=(f,delay)=>{tick=f;return 12},clearTimeout=()=>{tick=null};const addEventListener=()=>{},setInterval=()=>{},MutationObserver=class{observe(){}},ResizeObserver=MutationObserver;
  ${js}
- const cool=()=>/data-thermal="COOL"/.test(root.innerHTML);window.airSend();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:true});const a=!cool();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:false,properties:{userProperties:{timestamp:String((Date.now()+60000)/1000)}}});const future=!cool();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:false});const b=cool();ctl.connected=false;e.close();window.airSend('OFF');const d=!cool();ctl.connected=true;e.connect();return [a,b,d,!cool(),n,c,future];`)();
- assert.deepEqual(r,[true,true,true,true,1,2,true]);
+ const cool=()=>/data-thermal="COOL"/.test(root.innerHTML);window.airSend();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:true});const a=!cool();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:false,properties:{userProperties:{timestamp:String((Date.now()+60000)/1000)}}});const future=!cool();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:false});const b=cool();ctl.connected=false;e.close();window.airSend('OFF');const d=!cool();ctl.connected=true;e.connect();const afterReconnect=!cool(),quietAfterClose=tick===null;window.airSend('AUTH');const scheduled=typeof tick==='function';tick();const expired=root.innerHTML.includes('Sin respuesta; comprueba antes de repetir'),timerCleared=tick===null;return [a,b,d,afterReconnect,n,c,future,quietAfterClose,scheduled,expired,timerCleared];`)();
+ assert.deepEqual(r,[true,true,true,true,2,2,true,true,true,true,true]);
 });
 const storage=new Map(), listeners={};let now,reads=0;
 const RealDate=Date;class Clock extends RealDate{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}}
@@ -68,7 +68,7 @@ console.log(tests.length+' grupos superados sin red ni credenciales');
   open:async()=>cache,keys:async()=>[],delete:async()=>true,
  },async()=>{if(!network)throw Error('offline');return new Response('<html><body>Prueba</body></html>');});
  let result;hooks.install({waitUntil:p=>result=p});await result;
- const asset='https://preview.test/alerts/engine.mjs?v=420';
+ const asset='https://preview.test/alerts/engine.mjs?v=432';
  const cachedModule=async()=>{hooks.fetch({request:{mode:'cors',url:asset},respondWith:p=>result=p});return result};
  const navigate=async()=>{hooks.fetch({request:{mode:'navigate',url:'https://preview.test/'},respondWith:p=>result=p});return result};
  network=false;assert.equal((await cachedModule()).status,200);const offline=await navigate();assert.match(await offline.text(),/Copia guardada/);
