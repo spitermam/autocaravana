@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const [reference, candidate, out='audit/reference'] = process.argv.slice(2);
 const origins=new Map([['http://spity-reference.test',reference],['http://spity-candidate.test',candidate]]);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 const modes=[
  ['iphone-vertical',devices['iPhone 13'],390,844],
  ['iphone-horizontal',devices['iPhone 13'],844,390],
@@ -33,8 +33,8 @@ const run=async()=>{
   });
   await ctx.addInitScript(()=>{Element.prototype.scrollIntoView=()=>{};});
   const errors=[];
-  const page=await ctx.newPage();
-  page.on('pageerror',e=>errors.push(e.message));
+  async function freshPage(){const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));return p;}
+  let page=await freshPage();
   async function open(origin){
     await page.goto(origin,{waitUntil:'load'});
     await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--by252-top'),null,{polling:50,timeout:5000});
@@ -66,7 +66,8 @@ const run=async()=>{
    results.push([mode,name]);
   }
   if(candidate){
-    const cur=page;
+    await page.close();
+    page=await freshPage();const cur=page;
     await open('http://spity-candidate.test/');
     for(const [i,name] of tabs.entries()){
       await cur.locator('#nav button').nth(i).evaluate(b=>b.click());

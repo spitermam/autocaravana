@@ -1,8 +1,9 @@
-const C='camper-v356-20261207-r2';
+const C='camper-v420-20261208';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
+const alertModule=new URL('./alerts/engine.mjs?v=420',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of pages){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
+ for(const p of [...pages,alertModule]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -10,6 +11,17 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
 })()));
 self.addEventListener('fetch',e=>{
+ if(e.request.url===alertModule){
+  e.respondWith((async()=>{
+   const c=await caches.open(C);
+   const asset=await c.match(alertModule);
+   if(asset)return asset;
+   const r=await fetch(e.request);
+   if(r.ok)try{await c.put(alertModule,r.clone())}catch{}
+   return r;
+  })());
+  return;
+ }
  if(e.request.mode!=='navigate')return;
  const u=new URL(e.request.url);
  if(u.origin!==self.location.origin)return;
