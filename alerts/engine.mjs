@@ -11,6 +11,9 @@ export function evaluate(s, previous={}, now=Date.now()) {
  }
  check('batteryLow',s.soc<=20,s.soc>=25,fresh(s.batteryAt)&&valid(s.soc));
  check('batteryFull',s.soc===100,s.soc<=97,fresh(s.batteryAt)&&valid(s.soc));
+ const tempKnown=fresh(s.trumaAt)&&Number.isFinite(s.trumaTemp)&&s.trumaTemp>=-40&&s.trumaTemp<=70;
+ check('interiorCold',s.trumaTemp<=10,s.trumaTemp>=12,tempKnown);
+ check('interiorSevereCold',s.trumaTemp<=5,s.trumaTemp>=7,tempKnown);
  check('gasLow',s.gas<=15,s.gas>=20,fresh(s.gasAt)&&valid(s.gas));
  check('offline',now-s.lastTelemetryAt>=600000,now-s.lastTelemetryAt<120000,Number.isFinite(s.lastTelemetryAt)&&s.lastTelemetryAt<=now);
  // Solar requires verified daylight, no shading, and charge acceptance.
