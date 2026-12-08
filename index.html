@@ -681,7 +681,7 @@ html body main header#spityHeader#spityHeader#spityHeader .spity-brand-row{grid-
 /* v396-bus-stable */
 @media(orientation:landscape){html body.home main #view#view#view#view .g57bus.g57bus3d{--bus-w:clamp(112px,15vw,180px);width:var(--bus-w)!important;min-width:var(--bus-w)!important;max-width:var(--bus-w)!important;height:calc(var(--bus-w)*76/360)!important;min-height:0!important;max-height:none!important;transform:translateY(clamp(8px,2.1dvh,16px))!important;align-self:center!important;justify-self:center!important;overflow:visible!important}html body.home main #view#view#view#view .g57bus.g57bus3d svg{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:visible!important}}
 html body[data-tab="0"] #view .g57gas>div:last-child{min-width:0!important;box-sizing:border-box!important;padding-right:6px!important}
-</style></head><body><main><header id="spityHeader"><div class="spity-brand-row"><img src="cabecera-victron.webp" alt="Victron"><div class="spity-center"><img src="cabecera-by-spity.svg?v=243" alt="BY SPITY · Benimar Tessoro 463 AP"><span class="spity-version">V4.04 · GOLD PREMIUM</span></div><img src="cabecera-benimar.webp" alt="Benimar y fortaleza"></div><span class="demo">SIN CONEXIÓN</span><small id="cacheStatus" style="display:block;font-size:10px;color:#e5c478">ESPERANDO PRIMEROS DATOS</small></header><div id="view"></div></main><nav class="nav" id="nav" aria-label="Pantallas"></nav><script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script><script>
+</style></head><body><main><header id="spityHeader"><div class="spity-brand-row"><img src="cabecera-victron.webp" alt="Victron"><div class="spity-center"><img src="cabecera-by-spity.svg?v=243" alt="BY SPITY · Benimar Tessoro 463 AP"><span class="spity-version">V4.05 RC1 · GOLD PREMIUM</span></div><img src="cabecera-benimar.webp" alt="Benimar y fortaleza"></div><span class="demo">SIN CONEXIÓN</span><small id="cacheStatus" style="display:block;font-size:10px;color:#e5c478">ESPERANDO PRIMEROS DATOS</small></header><div id="view"></div></main><nav class="nav" id="nav" aria-label="Pantallas"></nav><script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script><script>
 const data={}, stamp={}; let client=null, active=0, status='SIN CONEXIÓN';
 const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cacheKey='camper-telemetry-v1';
@@ -840,7 +840,20 @@ const solarDayWh=key=>{
   return Math.max(mp50+mp30+reda,aggregate,key===solarHistoryStart?firstSolarDayWh:0);
 };
 const solarYearOpening={year:2026,through:'2026-12-04',wh:6340};
+const brokerSolarPeriod=(annual)=>{
+  const reading=snapshot['camper2/solar/acumulados'];
+  if(!reading||!Number.isFinite(reading.at))return null;
+  const today=solarDateKey(new Date()), day=solarDateKey(new Date(reading.at));
+  const len=annual?4:7;
+  if(day>today||day.slice(0,len)!==today.slice(0,len))return null;
+  const match=reading.value.match(annual?/\bAÑO:\s*([0-9.,]+\s*(?:kWh|Wh))/i:/\bMES:\s*([0-9.,]+\s*(?:kWh|Wh))/i);
+  const wh=solarWh(match?.[1]??'');
+  if(!Number.isFinite(wh)||wh<0)return null;
+  return {wh,text:wh>=1000?(wh/1000).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:3})+' kWh':fmt(wh,' Wh')};
+};
 const solarPeriod=annual=>{
+  const broker=brokerSolarPeriod(annual);
+  if(broker)return broker;
   const date=new Date();
   const todayKey=solarDateKey(date);
   const slot=annual?1:0,cached=solarPeriodCache[slot];
