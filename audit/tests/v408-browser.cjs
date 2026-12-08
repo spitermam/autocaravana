@@ -1,0 +1,154 @@
+/* Integration regression in a local browser. All broker traffic and commands are mocks. */
+const {chromium,webkit,devices}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path');
+const root=path.resolve(process.argv[2]||'.');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'};
+(async()=>{
+  const engine=process.env.BROWSER_ENGINE==='webkit'?webkit:chromium;
+  const b=await engine.launch(engine===chromium?{executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']}:{});
+  try {
+   for(const [width,height] of [[390,710],[844,390]]){
+    const c=await b.newContext({...devices['iPhone 13'],viewport:{width,height},screen:{width,height},deviceScaleFactor:1,timezoneId:'Europe/Madrid',serviceWorkers:'block'});
+    await c.route('**/*',async r=>{
+      const u=new URL(r.request().url());if(u.origin!=='http://spity.test')return r.abort();
+      const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);
+      try{return r.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:await fs.readFile(f)})}
+      catch{return r.fulfill({status:404})}
+    });
+    await c.addInitScript(()=>{
+      let now=Date.parse('2026-12-08T22:59:40Z');
+      const Real=Date;
+      window.Date=class extends Real{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}};
+      window.advance=n=>now+=n;
+      window.fake=[];
+      window.mqtt={connect(url,options){
+        const e={}, sent=[],subs=[];
+        const x={options,sent,subs,connected:true,on(k,f){(e[k]??=[]).push(f)},emit(k,...a){for(const f of e[k]||[])f(...a)},subscribe(topic,o,cb){subs.push(topic);cb(null,[{topic,qos:o.qos}]);},end(){x.connected=false},publish(topic,value,opt,cb){sent.push({topic,value,opt});cb?.(null,{reasonCode:0})}};
+        fake.push(x);
+        return x;
+      }};
+    });
+    const p=await c.newPage(),errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.goto('http://spity.test/',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.hasAttribute('data-reda-off-art'),null,{polling:50});
+    await p.waitForTimeout(500);
+    const result=await p.evaluate(async()=>{
+      const k='camper2/', readFixture='fixture-read', m5='solar/ciclos_m5stack';
+      const pack=(retain,at)=>({retain,properties:{userProperties:{timestamp:at===null?undefined:[String(at/1000)]}}});
+      const start=Date.now();
+      connect(readFixture);
+      const read=fake.at(-1),mqtt5=read.options.protocolVersion;
+      read.emit('connect');
+      const receive=(t,v,at=Date.now(),retain=false)=>read.emit('message',k+t,v,pack(retain,at));
+      const charger='cargador/resumen', shunt='shunt/resumen', source50='mppt50/resumen', source30='mppt/resumen', bs='bateria/corriente', acc='solar/acumulados';
+      const live={
+        [source50]:'30 W | 200 Wh',[source30]:'40 W | 260 Wh',[shunt]:'50 W | 118 Wh',
+        [charger]:'Conectado | 12 W',[bs]:'+4 A | +40 W | CARGA'
+      };
+      const home=()=>{refresh();return [
+        ...[...document.querySelectorAll('.v334-mppt-led')].map(e=>Number(e.dataset.on)),
+        ...['reda','ip22'].map(n=>document.querySelector('img[alt="'+n+'"][data-led]').dataset.led==='on'?1:0),
+        document.querySelectorAll('#view animateMotion').length,
+        document.querySelectorAll('.g57desktopwires .f56live[data-spity-original]').length,
+      ]};
+      const solar=()=>{render(1);const led=[...document.querySelectorAll('.solar-page .v336-solar-led')];
+        const icon=document.querySelector('.source-art[data-device="reda"] svg:not(.pv-icon)'),rect=icon.getBoundingClientRect();
+        const ret={state:led.map(e=>Number(e.dataset.on)),shown:led.every(e=>{const r=e.getBoundingClientRect();return r.width>=7&&r.height>=7&&getComputedStyle(e).visibility==='visible';}),bg:getComputedStyle(icon).backgroundImage,size:[rect.width,rect.height]};render(0);return ret;
+      };
+      async function pixel(src,x,y){
+        const i=new Image();i.src=src;await i.decode();
+        const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+        const ctx=c.getContext('2d');ctx.drawImage(i,0,0);
+        return [...ctx.getImageData(x,y,1,1).data];
+      }
+      const imageUrl=css=>css.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+      for(const [t,v] of Object.entries(live))receive(t,v,start-130000,true);
+      const cached=home();
+      for(const [t,v] of Object.entries(live))receive(t,v);
+      const positives=home(), solarOn=solar();
+      receive(source50,'5 W | 1 Wh',start-10000,true);
+      const retainedPreserves=stamp[k+source50]===start&&get(k+source50)===live[source50];
+      advance(20);
+      for(const t of [source50,source30,shunt])receive(t,'0 W | 0 Wh');
+      receive(charger,'Desconectado | 12 W');
+      receive(bs,'0 A | 0 W | REPOSO');
+      const zero=home(), solarOff=solar();
+      const offFilter=getComputedStyle(document.querySelector('img.led216off[alt="reda"]')).filter.includes('#led216off');
+      const ip22Off=document.querySelector('img.led216off[alt="ip22"]').getAttribute('src');
+      const radOn=imageUrl(solarOn.bg),radOff=imageUrl(solarOff.bg);
+      const artwork={
+        sizes:[solarOn.size,solarOff.size],solarUsesOriginal:radOn?.endsWith('/gold57/reda.webp'),solarUsesMask:radOff?.startsWith('data:image/png'),
+        redOn:await pixel(radOn,218,104),redOff:await pixel(radOff,218,104),redCore:await pixel(radOff,210,104),
+        unchanged:JSON.stringify(await pixel(radOn,80,40))===JSON.stringify(await pixel(radOff,80,40)),
+        ipOn:await pixel('gold57/ip22.webp',145,230),ipOff:await pixel(ip22Off,145,230),
+      };
+      // A fresh 0 W shunt, cached battery and cached other sources must not animate inferred alternator.
+      advance(20);receive(bs,'+4 A | +40 W | CARGA');
+      read.emit('close');
+      read.emit('connect');
+      advance(1000);
+      receive(shunt,'0 W | 0 Wh');
+      const mixed=home();
+      const resubs=read.subs.slice();
+      receive(m5,'37082',start-1000,true);
+      render(6);
+      const counter=()=>document.getElementById('m5CyclesReading')?.textContent;
+      const savedCount=counter();
+      receive(m5,'37083');
+      receive('bateria/ciclos','38');
+      const freshCount=counter(),separateBattery=get(k+'bateria/ciclos');
+      advance(50);
+      receive(m5,'6');
+      receive(m5,'37081',start-2000);
+      const rebootCount=counter();
+      receive(acc,'HOY:1128Wh | MES:4,09kWh | AÑO:10,42kWh');
+      const totals=()=>[solarDayWh(solarDateKey(new Date())),solarMonth().wh,solarYear().wh];
+      const pre=totals(), old=Date.now();
+      advance(25000);
+      receive(acc,'HOY:1128Wh | MES:4,09kWh | AÑO:10,42kWh',old);
+      const midnight=totals();
+      receive(acc,'HOY:0 Wh | MES:4,09kWh | AÑO:10,42kWh');
+      const midnightZero=totals();
+      startControl('fixture-control',false);
+      const control=fake.at(-1);control.emit('connect');
+      const tr=(n,v,at=Date.now(),retain=false)=>control.emit('message','truma/estado/'+n,v,pack(retain,at));
+      for(const [n,v] of Object.entries({conexion:'ONLINE',m5stack:'ON',seguridad:'ON',agua:'OFF'}))tr(n,v,Date.now()-400);
+      sendTrumaCommand('agua','ON');const noReplayCommand=control.sent.length===0;
+      advance(30);
+      for(const [n,v] of Object.entries({conexion:'ONLINE',m5stack:'ON',seguridad:'ON',agua:'OFF'}))tr(n,v);
+      advance(20);
+      sendTrumaCommand('agua','ON');const orderTime=Date.now();
+      advance(30);
+      tr('agua','ON',orderTime-1);const oldAckBlocked=!!pending;
+      tr('agua','ON');const newAckCleared=!pending;
+      return {cached,positives,zero,mixed,solarOn:{state:solarOn.state,shown:solarOn.shown},solarOff:{state:solarOff.state,shown:solarOff.shown},artwork,offFilter,mqtt5,retainedPreserves,resubs,savedCount,freshCount,separateBattery,rebootCount,pre,midnight,midnightZero,noReplayCommand,oldAckBlocked,newAckCleared,commands:control.sent};
+    });
+    assert.equal(result.mqtt5,5);
+    assert.deepEqual(result.cached,[0,0,0,0,0,0]);
+    assert.deepEqual(result.positives.slice(0,4),[1,1,1,1]);assert(result.positives[4]>0);
+    if(width>height)assert(result.positives[5]>0,'animated SVG paths are reanchored synchronously');
+    assert.deepEqual(result.solarOn,{state:[1,1,1],shown:true});
+    assert.deepEqual(result.zero,[0,0,0,0,0,0]);assert.deepEqual(result.solarOff,{state:[0,0,0],shown:true});
+    assert.deepEqual(result.mixed,[0,0,0,0,0,0]);assert(result.offFilter);
+    assert(result.retainedPreserves);
+    const art=result.artwork;
+    assert(art.solarUsesOriginal&&art.solarUsesMask&&art.unchanged);
+    assert.deepEqual(art.sizes[0],art.sizes[1]);
+    assert(art.redOn[1]-Math.max(art.redOn[0],art.redOn[2])>100);
+    assert(art.redOff[1]-Math.max(art.redOff[0],art.redOff[2])<10&&Math.max(...art.redCore.slice(0,3))<90);
+    assert(art.ipOn[1]>200&&Math.max(...art.ipOff.slice(0,3))<90);
+
+    assert.deepEqual(result.resubs,['camper2/#','truma/estado/#','camper2/#','truma/estado/#']);
+    assert.match(result.savedCount,/37[.\s]?082.*guardado/);assert.match(result.freshCount,/37[.\s]?083$/);
+    assert.equal(result.separateBattery,'38');assert.match(result.rebootCount,/: 6$/);
+    assert.deepEqual(result.pre,[1128,4090,10420]);assert.deepEqual(result.midnight,[0,4090,10420]);assert.deepEqual(result.midnightZero,[0,4090,10420]);
+    assert(result.noReplayCommand&&result.oldAckBlocked&&result.newAckCleared);
+    assert.deepEqual(result.commands,[{topic:'truma/control/agua',value:'ON',opt:{qos:1,retain:false}}]);
+    assert.deepEqual(errors,[]);
+    console.log(`✓ ${engine.name()} ${width}×${height}: LEDs y cables, reconexión MQTT, ciclos M5Stack, medianoche y rechazo de estados/confirmaciones antiguos`);
+    await c.close();
+   }
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

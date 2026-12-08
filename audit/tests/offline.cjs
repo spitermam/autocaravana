@@ -4,6 +4,14 @@ const s=fs.readFileSync('index.html','utf8');
 const read=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i);return s.slice(i,j)};
 const tests=[];
 function test(name,fn){fn();tests.push(name);console.log('✓',name)}
+test('MQTT: el timestamp fraccional no cruza la medianoche',()=>{
+ const fn=new Function(read('function packetTimestamp','const cacheTopics')+'return packetTimestamp')();
+ const end=Date.parse('2026-12-08T23:00:00Z');
+ const p={properties:{userProperties:{timestamp:[String(end/1000-.0002)]}}};
+ assert.equal(fn(p,end+2000),end-1);
+ assert.equal(fn({properties:{userProperties:{timestamp:'future'}}},end),null);
+ assert.equal(fn({properties:{userProperties:{timestamp:String(end/1000+1)}}},end),null);
+});
 test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
  const js=s.match(/let hiddenAt=0,lastResume=0;[\s\S]+?window\.addEventListener\('online',resumeMQTT\);/)[0];
  const r=new Function(`const ev={}, Date={now:()=>now},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f};let now=10000,ready=true,live={},pending=null,lateTruma=null,n=0,m=0;const ctl={connected:true},client={connected:true},readSession={},controlSession={},connect=()=>n++,startControl=()=>{m++;ready=true},refresh=()=>{};
@@ -13,7 +21,7 @@ test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
 });
 test('BroadLink: solo confirmación nueva; al desconectar invalida la indicación local',()=>{
  const js=fs.readFileSync('aire-gold.js','utf8');
- const r=new Function(`let active=7,ready=true,render=()=>{},refresh=()=>{},n=0,c=0;const actual=k=>k==='conexion'?'ONLINE':'ON',window={},e={},ctl={connected:true,on:(k,f)=>e[k]=f,subscribe:(k,p,cb)=>{c++;cb(null,[{qos:1}])},publish:()=>n++};const root={dataset:{},querySelector:()=>root},nav={append(){}};const document={head:{append(){}},body:{},createElement:()=>({setAttribute(){}}),querySelector:()=>null,getElementById:k=>k==='nav'?nav:root,addEventListener(){}};const addEventListener=()=>{},setInterval=()=>{},MutationObserver=class{observe(){}},ResizeObserver=MutationObserver;
+ const r=new Function(`let active=7,ready=true,render=()=>{},refresh=()=>{},n=0,c=0;const packetTimestamp=p=>p?.properties?.userProperties?.timestamp?Number(p.properties.userProperties.timestamp)*1000:null;const actual=k=>k==='conexion'?'ONLINE':'ON',window={},e={},ctl={connected:true,on:(k,f)=>e[k]=f,subscribe:(k,p,cb)=>{c++;cb(null,[{qos:1}])},publish:()=>n++};const root={dataset:{},querySelector:()=>root},nav={append(){}};const document={head:{append(){}},body:{},createElement:()=>({setAttribute(){}}),querySelector:()=>null,getElementById:k=>k==='nav'?nav:root,addEventListener(){}};const addEventListener=()=>{},setInterval=()=>{},MutationObserver=class{observe(){}},ResizeObserver=MutationObserver;
  ${js}
  const cool=()=>/data-thermal="COOL"/.test(root.innerHTML);window.airSend();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:true});const a=!cool();e.message('truma/aire/resultado','COOL 24 AUTO:ACEPTADO',{retain:false});const b=cool();ctl.connected=false;e.close();window.airSend('OFF');const d=!cool();ctl.connected=true;e.connect();return [a,b,d,!cool(),n,c];`)();
  assert.deepEqual(r,[true,true,true,true,1,2]);
@@ -21,7 +29,7 @@ test('BroadLink: solo confirmación nueva; al desconectar invalida la indicació
 const storage=new Map(), listeners={};let now,reads=0;
 const RealDate=Date;class Clock extends RealDate{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}}
 const solar=new Function('Date','window','localStorage','snapshot','solarSources','solarLabels','sourceEnergy','dailySourceEnergy','fmt',
- read('const solarWh=text=>{','const tempVal=k=>')+'return {solarDateKey,recordSolarDay,solarMonth,solarYear,solarDayWh,clearSolarDays};')
+ read('const solarWh=text=>{','const tempVal=k=>')+'return {solarDateKey,recordSolarDay,solarMonth,solarYear,solarDayWh};')
  (Clock,{addEventListener:(k,f)=>listeners[k]=f},{get length(){return storage.size;},key:i=>[...storage.keys()][i],getItem:k=>{reads++;return storage.get(k)??null},setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},{},['mppt50/resumen','mppt/resumen','shunt/resumen'],['50','30','REDA'],v=>Number(v),()=>null,(v,u)=>v+u);
 const time=s=>now=Date.parse(s);
 const receive=(topic,raw)=>solar.recordSolarDay('camper2/'+topic,raw,now);
@@ -48,7 +56,7 @@ test('Solar: caché de períodos, invalidación y cambio de año/mes',()=>{
  listeners.storage({key:'camper-solar-day:2027-01-01'});assert.equal(solar.solarYear().wh,105);
  time('2027-01-31T23:00:00Z');assert.equal(solar.solarMonth().wh,0);assert.equal(solar.solarYear().wh,105);
  time('2027-12-31T23:00:00Z');assert.equal(solar.solarYear().wh,0);
- solar.clearSolarDays();assert.equal(storage.size,0);
+ assert.equal(storage.size,2,'history remains stored after calendar rollovers');
 });
 console.log(tests.length+' grupos superados sin red ni credenciales');
 (async()=>{
