@@ -931,7 +931,7 @@ b.onclick=spityShowAlerts;b.style.cursor='pointer';b.tabIndex=0;b.setAttribute('
 b.style.outline=count?'2px solid #e8ad45':'';
 }
 function spityShowAlerts(){
-const names={batteryLow:'Batería baja',batteryFull:'Batería llena',gasLow:'Gas bajo',offline:'Sin datos recientes',solar0:'MPPT 50',solar1:'MPPT 30',solar2:'REDARC'};
+const names={batteryLow:'Batería baja',batteryFull:'Batería llena',gasLow:'Gas bajo',interiorCold:'Interior frío (≤10 °C)',interiorSevereCold:'Frío intenso (≤5 °C)',offline:'Sin datos recientes',solar0:'MPPT 50',solar1:'MPPT 30',solar2:'REDARC'};
 let d=document.getElementById('spity-alert-dialog');if(!d){d=document.createElement('dialog');d.id='spity-alert-dialog';d.style.cssText='color:#FFD47E;background:#071827;border:2px solid #b78b42;border-radius:12px;width:min(90vw,480px);max-height:75dvh;padding:16px';document.body.append(d)}
 const active=Object.keys(names).filter(k=>spityAlertState[k]===true);
 d.innerHTML='<h2>ALERTAS BY SPITY</h2><p>'+ (spityAlertEngine?(active.map(k=>names[k]).join(' · ')||'Sin alertas activas'):'Motor de alertas no disponible')+'</p><p>Registro de esta sesión</p>'+spityAlertEvents.slice(-20).reverse().map(e=>'<p>'+names[e.key]+' · '+new Date(e.time).toLocaleString('es-ES')+'</p>').join('')+'<button onclick="this.closest(\'dialog\').close()" style="width:100%;padding:8px;color:#FFD47E;background:#17364b;border:1px solid #b78b42">CERRAR</button>';if(!d.open)d.showModal();
@@ -941,7 +941,7 @@ const now=Date.now();if(!spityAlertEngine||now-spityAlertLast<2000)return;spityA
 const at=k=>stamp['camper2/'+k]||0;
 const last=Math.max(at('bateria/soc'),at('bateria/corriente'),at('mopeka/porcentaje'),at('solar/produccion'));
 if(last>0)spityLastTelemetry=Math.max(spityLastTelemetry,last);
-const result=spityAlertEngine({soc:soc(),gas:gasPct(),batteryAt:at('bateria/soc'),gasAt:at('mopeka/porcentaje'),lastTelemetryAt:spityLastTelemetry||null,solarTestEligible:false},spityAlertState,now);
+const result=spityAlertEngine({soc:soc(),gas:gasPct(),batteryAt:at('bateria/soc'),gasAt:at('mopeka/porcentaje'),lastTelemetryAt:spityLastTelemetry||null,trumaTemp:num(data['truma/estado/temperatura'],/^\s*(-?\d+(?:[.,]\d+)?)\s*(?:°\s*C|C)?\s*$/i),trumaAt:stamp['truma/estado/temperatura']||0,solarTestEligible:false},spityAlertState,now);
 spityAlertState=result.state;
 for(const e of result.events){if(e.active)spityAlertEvents.push(e)}
 spityAlertEvents=spityAlertEvents.slice(-100);spityPaintAlertBadge();
