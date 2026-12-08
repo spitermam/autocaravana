@@ -10,14 +10,25 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
   try {
    for(const [width,height] of [[390,710],[844,390]]){
     const c=await b.newContext({...devices['iPhone 13'],viewport:{width,height},screen:{width,height},deviceScaleFactor:1,timezoneId:'Europe/Madrid',serviceWorkers:'block'});
+    const tuya=[];
     await c.route('**/*',async r=>{
-      const u=new URL(r.request().url());if(u.origin!=='http://spity.test')return r.abort();
+      const u=new URL(r.request().url());
+      if(u.origin==='https://autocaravana-api.spitermam.workers.dev'){
+        tuya.push([r.request().method(),u.pathname]);
+        const data=u.pathname==='/tuya/garage'?{online:true}:{success:true,propiedades:{properties:[{code:'switch',value:true}]}};
+        return r.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(data)});
+      }
+      if(u.origin!=='http://spity.test')return r.abort();
       const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);
       try{return r.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:await fs.readFile(f)})}
       catch{return r.fulfill({status:404})}
     });
     await c.addInitScript(()=>{
       let now=Date.parse('2026-12-08T22:59:40Z');
+      localStorage.setItem('camperTuyaKey','test-only');
+      window.poll30=[];
+      const interval=window.setInterval.bind(window);
+      window.setInterval=(fn,ms,...a)=>{if(ms===30000)poll30.push(fn);return interval(fn,ms,...a);};
       const Real=Date;
       window.Date=class extends Real{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}};
       window.advance=n=>now+=n;
@@ -34,6 +45,18 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
     await p.goto('http://spity.test/',{waitUntil:'load'});
     await p.waitForFunction(()=>document.documentElement.hasAttribute('data-reda-off-art'),null,{polling:50});
     await p.waitForTimeout(500);
+    await p.evaluate(()=>poll30.forEach(fn=>fn()));
+    await p.waitForTimeout(150);
+    assert.deepEqual(tuya,[],'Tuya does not poll from Home');
+    await p.evaluate(()=>render(5));
+    await p.waitForFunction(()=>document.querySelector('.meter49-note')?.textContent.includes('Tuya conectado'),null,{polling:50});
+    assert(tuya.some(([m,u])=>m==='GET'&&u==='/tuya/properties'));
+    assert(tuya.some(([m,u])=>m==='GET'&&u==='/tuya/garage'));
+    await p.evaluate(()=>render(0));
+    const checks=tuya.length;
+    await p.evaluate(()=>poll30.forEach(fn=>fn()));
+    await p.waitForTimeout(150);
+    assert.equal(tuya.length,checks,'no further Tuya calls after leaving');
     const result=await p.evaluate(async()=>{
       const k='camper2/', readFixture='fixture-read', m5='solar/ciclos_m5stack';
       const pack=(retain,at)=>({retain,properties:{userProperties:{timestamp:at===null?undefined:[String(at/1000)]}}});
@@ -53,7 +76,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
         document.querySelectorAll('#view animateMotion').length,
         document.querySelectorAll('.g57desktopwires .f56live[data-spity-original]').length,
       ]};
-      const solar=()=>{render(1);const led=[...document.querySelectorAll('.solar-page .v336-solar-led')];
+      const solarLeds=()=>{render(1);const led=[...document.querySelectorAll('.solar-page .v336-solar-led')];
         const icon=document.querySelector('.source-art[data-device="reda"] svg:not(.pv-icon)'),rect=icon.getBoundingClientRect();
         const ret={state:led.map(e=>Number(e.dataset.on)),shown:led.every(e=>{const r=e.getBoundingClientRect();return r.width>=7&&r.height>=7&&getComputedStyle(e).visibility==='visible';}),bg:getComputedStyle(icon).backgroundImage,size:[rect.width,rect.height]};render(0);return ret;
       };
@@ -67,14 +90,20 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       for(const [t,v] of Object.entries(live))receive(t,v,start-130000,true);
       const cached=home();
       for(const [t,v] of Object.entries(live))receive(t,v);
-      const positives=home(), solarOn=solar();
+      const positives=home(), solarOn=solarLeds();
+      const cacheNode=document.getElementById('cacheStatus').firstChild;
+      refresh();
+      const quietHeader=document.getElementById('cacheStatus').firstChild===cacheNode;
+      advance(10);
+      receive('solar/produccion','50:0W | 30:0W | REDA:0W | T:0W',Date.now(),true);
+      const prefersLive=JSON.stringify(solarPower().map(x=>x.value))===JSON.stringify([30,40,50]);
       receive(source50,'5 W | 1 Wh',start-10000,true);
       const retainedPreserves=stamp[k+source50]===start&&get(k+source50)===live[source50];
       advance(20);
       for(const t of [source50,source30,shunt])receive(t,'0 W | 0 Wh');
       receive(charger,'Desconectado | 12 W');
       receive(bs,'0 A | 0 W | REPOSO');
-      const zero=home(), solarOff=solar();
+      const zero=home(), solarOff=solarLeds();
       const offFilter=getComputedStyle(document.querySelector('img.led216off[alt="reda"]')).filter.includes('#led216off');
       const ip22Off=document.querySelector('img.led216off[alt="ip22"]').getAttribute('src');
       const radOn=imageUrl(solarOn.bg),radOff=imageUrl(solarOff.bg);
@@ -109,12 +138,18 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       advance(25000);
       receive(acc,'HOY:1128Wh | MES:4,09kWh | AÑO:10,42kWh',old);
       const midnight=totals();
+      receive(acc,'HOY:670 Wh | MES:4,76 kWh | AÑO:11,09 kWh',null);
+      receive(source50,'45 W | 670 Wh',null);
+      const undated=[totals(),solar()[0],daily()[0]];
+      receive(acc,'HOY:890 Wh | MES:4,98 kWh | AÑO:11,31 kWh',Date.now()+1000);
+      const future=totals();
       receive(acc,'HOY:0 Wh | MES:4,09kWh | AÑO:10,42kWh');
       const midnightZero=totals();
       startControl('fixture-control',false);
       const control=fake.at(-1);control.emit('connect');
       const tr=(n,v,at=Date.now(),retain=false)=>control.emit('message','truma/estado/'+n,v,pack(retain,at));
       for(const [n,v] of Object.entries({conexion:'ONLINE',m5stack:'ON',seguridad:'ON',agua:'OFF'}))tr(n,v,Date.now()-400);
+      for(const [n,v] of Object.entries({conexion:'ONLINE',m5stack:'ON',seguridad:'ON',agua:'OFF'}))tr(n,v,Date.now()+500);
       sendTrumaCommand('agua','ON');const noReplayCommand=control.sent.length===0;
       advance(30);
       for(const [n,v] of Object.entries({conexion:'ONLINE',m5stack:'ON',seguridad:'ON',agua:'OFF'}))tr(n,v);
@@ -123,7 +158,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
       advance(30);
       tr('agua','ON',orderTime-1);const oldAckBlocked=!!pending;
       tr('agua','ON');const newAckCleared=!pending;
-      return {cached,positives,zero,mixed,solarOn:{state:solarOn.state,shown:solarOn.shown},solarOff:{state:solarOff.state,shown:solarOff.shown},artwork,offFilter,mqtt5,retainedPreserves,resubs,savedCount,freshCount,separateBattery,rebootCount,pre,midnight,midnightZero,noReplayCommand,oldAckBlocked,newAckCleared,commands:control.sent};
+      return {quietHeader,prefersLive,undated,future,cached,positives,zero,mixed,solarOn:{state:solarOn.state,shown:solarOn.shown},solarOff:{state:solarOff.state,shown:solarOff.shown},artwork,offFilter,mqtt5,retainedPreserves,resubs,savedCount,freshCount,separateBattery,rebootCount,pre,midnight,midnightZero,noReplayCommand,oldAckBlocked,newAckCleared,commands:control.sent};
     });
     assert.equal(result.mqtt5,5);
     assert.deepEqual(result.cached,[0,0,0,0,0,0]);
@@ -133,6 +168,9 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'
     assert.deepEqual(result.zero,[0,0,0,0,0,0]);assert.deepEqual(result.solarOff,{state:[0,0,0],shown:true});
     assert.deepEqual(result.mixed,[0,0,0,0,0,0]);assert(result.offFilter);
     assert(result.retainedPreserves);
+    assert(result.quietHeader&&result.prefersLive);
+    assert.deepEqual(result.undated,[[0,4090,10420],45,null]);
+    assert.deepEqual(result.future,[0,4090,10420]);
     const art=result.artwork;
     assert(art.solarUsesOriginal&&art.solarUsesMask&&art.unchanged);
     assert.deepEqual(art.sizes[0],art.sizes[1]);
