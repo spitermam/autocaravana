@@ -1,0 +1,146 @@
+{
+  "ipad-horizontal": {
+    "tabs": 8,
+    "view": [
+      10,
+      98,
+      1174,
+      686
+    ],
+    "nav": [
+      10,
+      788,
+      1174,
+      46
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      10,
+      4,
+      1174,
+      90
+    ]
+  },
+  "ipad-vertical": {
+    "tabs": 8,
+    "view": [
+      4,
+      94,
+      826,
+      1022
+    ],
+    "nav": [
+      0,
+      1120,
+      834,
+      74
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      0,
+      0,
+      834,
+      90
+    ]
+  },
+  "iphone-horizontal": {
+    "tabs": 8,
+    "view": [
+      8,
+      46,
+      828,
+      294
+    ],
+    "nav": [
+      8,
+      344,
+      828,
+      46
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      8,
+      0,
+      828,
+      42
+    ]
+  },
+  "iphone-vertical": {
+    "tabs": 8,
+    "view": [
+      4,
+      94,
+      382,
+      663
+    ],
+    "nav": [
+      0,
+      761,
+      390,
+      91
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      0,
+      0,
+      390,
+      90
+    ]
+  },
+  "pc-horizontal": {
+    "tabs": 8,
+    "view": [
+      10,
+      98,
+      1420,
+      720
+    ],
+    "nav": [
+      10,
+      822,
+      1420,
+      66
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      10,
+      4,
+      1420,
+      90
+    ]
+  },
+  "pc-vertical": {
+    "tabs": 8,
+    "view": [
+      4,
+      94,
+      892,
+      1264
+    ],
+    "nav": [
+      0,
+      1362,
+      900,
+      66
+    ],
+    "paneles": 23,
+    "imagenes": 12,
+    "cables": [],
+    "header": [
+      0,
+      0,
+      900,
+      90
+    ]
+  }
+}
