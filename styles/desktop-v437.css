@@ -1,0 +1,89 @@
+/* V4.37: only the inside of the Balance del sistema card on landscape desktop. */
+@layer v437Balance {
+@media (min-width:700px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  body[data-tab="0"] #view .g57bottom > .g57frame:has(> .g57balance) {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr) auto!important;
+    justify-content:stretch!important;
+    justify-items:stretch!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance {
+    --balance-icon:clamp(18px,5cqh,42px);
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:0!important;
+    width:auto!important;
+    max-width:none!important;
+    justify-self:stretch!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance > div {
+    position:relative!important;
+    display:grid!important;
+    grid-template-columns:minmax(calc(var(--balance-icon) + 3px),1fr) minmax(0,max-content) minmax(calc(var(--balance-icon) + 3px),1fr)!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    place-items:center!important;
+    align-content:center!important;
+    gap:1px!important;
+    min-width:0!important;
+    padding:1px 3px!important;
+    border:0!important;
+    text-align:center!important;
+    font-size:clamp(12px,min(2.25vw,3.125cqh),21.25px)!important;
+    line-height:1.04!important;
+    white-space:normal!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance > div + div::before {
+    content:""!important;
+    position:absolute!important;
+    inset:6% auto 6% 0!important;
+    width:1px!important;
+    background:#ab8746!important;
+    pointer-events:none!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance .g57balicon {
+    display:block!important;
+    grid-area:1 / 1!important;
+    justify-self:end!important;
+    width:var(--balance-icon)!important;
+    height:var(--balance-icon)!important;
+    max-height:none!important;
+    margin:0 3px 0 0!important;
+    line-height:1!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance .g57balicon svg {
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance > div > b {
+    grid-area:2 / 1 / 3 / -1!important;
+    margin:0!important;
+    font-size:clamp(15px,min(2.75vw,4.25cqh),32.5px)!important;
+    line-height:1.04!important;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap!important;
+  }
+  body[data-tab="0"] #view .g57bottom > .g57frame:has(> .g57balance) > small {
+    margin:0!important;
+    padding:0!important;
+    text-align:center!important;
+    color:#ffe1a0!important;
+    font-size:clamp(10px,min(1.25vw,1.9cqh),16px)!important;
+    font-weight:650!important;
+    line-height:1.12!important;
+  }
+  @media (min-width:950px) and (min-aspect-ratio:8/5) {
+    body[data-tab="0"] #view .g57bottom .g57balance > div {white-space:nowrap!important}
+  }
+}
+}
+/* V4.37: only the decorative garage pictogram in desktop landscape. */
+@layer v437Garage {
+@media (min-width:700px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  body[data-tab="5"] #view .gp47-art > button.garage53::before {
+    width:min(calc(100% + 2 * var(--dom-edge) - 4px),max(0px,calc((100cqh - var(--dom-button) - var(--dom-caption) - 3 * var(--dom-gap)) * 800 / 500)))!important;
+    height:auto!important; aspect-ratio:800 / 500!important;
+    background:url("../assets/garage-desktop-v437.webp") center / contain no-repeat!important;
+    mask:none!important; -webkit-mask:none!important; clip-path:none!important;
+  }
+}
+}
