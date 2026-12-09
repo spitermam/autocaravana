@@ -1,0 +1,779 @@
+/* V4.33 GOLD PREMIUM: desktop frame. No shared mobile/tablet declarations. */
+@layer v433Frame {
+ @media (min-width:700px) and (hover:hover) and (pointer:fine) {
+  body {
+   --v433-edge: max(10px, calc((100vw - 1580px) / 2));
+   --v433-top: 4px;
+   --v433-head: clamp(50px,calc(12dvh - 10px),90px);
+   --v433-menu: clamp(48px,8dvh,66px);
+   --v433-menu-bottom: 10px;
+   --v433-gap: 6px;
+  }
+  html body #spityHeader {
+   position:fixed!important; inset:var(--v433-top) var(--v433-edge) auto!important;
+   box-sizing:border-box!important; width:auto!important; height:var(--v433-head)!important;
+   max-width:none!important; min-height:0!important; margin:0!important; transform:none!important;
+   border-radius:14px!important;
+   background:radial-gradient(ellipse at 50% 110%,#087bb955,transparent 58%),linear-gradient(165deg,#03101c,#0b304c 49%,#03101c 75%)!important;
+   grid-template-rows:minmax(0,1fr) auto!important;
+   padding:3px 8px 4px!important; overflow:visible!important;
+  }
+  html body #spityHeader .spity-brand-row {margin:0!important; min-height:0!important; align-items:center!important;}
+  html body #spityHeader .spity-center {height:100%!important; min-height:0!important;}
+  html body #spityHeader .spity-center > img {
+   display:block!important; max-height:100%!important; margin:0 auto!important;
+   transform:none!important; object-fit:contain!important; object-position:center!important;
+  }
+  html body #spityHeader .spity-version {line-height:1!important; white-space:nowrap!important;}
+  html body #spityHeader :is(.demo,#cacheStatus){
+   font-size:clamp(10px,1.05vw,15px)!important;
+   line-height:1.15!important; min-height:0!important;
+   max-width:100%!important; margin:0!important;
+  }
+  html body #spityHeader .demo {justify-self:start!important;}
+  html body #spityHeader #cacheStatus {justify-self:end!important;text-align:right!important;}
+  html body #nav {
+   box-sizing:border-box!important; position:fixed!important;
+   inset:auto var(--v433-edge) var(--v433-menu-bottom)!important;
+   width:auto!important; height:var(--v433-menu)!important;
+   max-width:none!important; min-width:0!important;min-height:0!important;
+   margin:0!important; transform:none!important; padding:4px 8px!important;
+   display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+   align-items:stretch!important;gap:4px!important;
+  }
+  html body #nav > button {
+   box-sizing:border-box!important; width:100%!important; height:100%!important;
+   min-width:0!important; min-height:0!important; max-height:none!important;
+   margin:0!important; line-height:1!important; font-size:clamp(11px,1.15vw,17px)!important;
+   padding:2px!important; overflow:hidden!important;
+  }
+  html body #nav > button:not(.active) {
+   color:#ffe5a0!important; background:radial-gradient(ellipse at 50% 120%,#087bb954,transparent 64%),linear-gradient(145deg,#173b56,#020c17 68%)!important;
+   border-color:#a27839!important; box-shadow:inset 0 0 0 1px #674914,inset 0 0 7px #27639888!important;
+  }
+  html body #nav > button.active {
+   color:#fff1b7!important; background:linear-gradient(155deg,#5b3a0d,#21170d 42%,#9a681b)!important;
+   border-color:#e8bc5c!important; box-shadow:inset 0 0 0 1px #ffe2a0,0 0 5px #ffbd4955!important;
+  }
+  html body #view {
+   box-sizing:border-box!important; position:fixed!important;
+   inset:calc(var(--v433-top) + var(--v433-head) + var(--v433-gap)) var(--v433-edge) calc(var(--v433-menu-bottom) + var(--v433-menu) + var(--v433-gap))!important;
+   height:auto!important; width:auto!important; min-height:0!important; min-width:0!important; max-width:none!important; max-height:none!important;
+   margin:0!important; transform:none!important; zoom:1!important;
+   overflow:auto!important; overscroll-behavior:contain; scrollbar-gutter:stable both-edges;
+  }
+  html body #view.swipe68next, html body #view.swipe68prev {animation:none!important;}
+ }
+}
+/* V4.33: PC energy views. Kept separate from touch layouts. */
+@layer v433Energy {
+@media (min-width:700px) and (hover:hover) and (pointer:fine) {
+  /* Inicio: each row has a vertical budget; the footer cannot fall under the nav. */
+  body[data-tab="0"] #view:has(>.g57) {
+    padding:3px!important;
+    box-sizing:border-box!important;
+  }
+  body[data-tab="0"] #view>.g57 {
+    --energy-head:clamp(21px,4cqh,31px);
+    --energy-summary:clamp(24px,4.7cqh,34px);
+    --energy-wire:clamp(18px,5.6cqh,39px);
+    --energy-bus:clamp(23px,5.7cqh,42px);
+    --energy-foot:clamp(90px,18.6cqh,148px);
+    zoom:1!important; transform:none!important;
+    height:100%!important;
+    min-height:420px!important;
+    display:grid!important;
+    grid-template-rows:var(--energy-head) var(--energy-summary) minmax(0,1fr) var(--energy-wire) var(--energy-bus) minmax(0,1.34fr) var(--energy-foot)!important;
+    align-content:stretch!important;
+    gap:clamp(3px,.64dvh,7px)!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body[data-tab="0"] #view {container-type:size!important}
+  body[data-tab="0"] #view .g57 > :is(h2,.g57top,.g57sources,.g57wires,.g57bus,.g57middle,.g57bottom) {
+    margin:0!important; min-height:0!important; max-height:none!important;
+  }
+  body[data-tab="0"] #view .g57>h2 {
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    padding:0 6px!important; font-size:clamp(13px,3.8cqh,23px)!important; line-height:1!important;
+  }
+  body[data-tab="0"] #view .g57top>.g57frame {
+    align-content:center!important; padding:0 6px!important;
+    line-height:1.04!important; font-size:clamp(13px,3.2cqh,22px)!important;
+  }
+  body[data-tab="0"] #view .g57sources {
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:clamp(4px,.75vw,12px)!important;
+  }
+  body[data-tab="0"] #view .g57sources>div {
+    display:grid!important; align-items:stretch!important; align-content:stretch!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,.92fr) clamp(5px,1.5cqh,14px) minmax(0,1fr) clamp(20px,4cqh,30px)!important;
+    min-height:0!important; gap:0!important;
+  }
+  body[data-tab="0"] #view .g57sources>.g57charger {
+    grid-template-rows:minmax(0,1fr) clamp(20px,4cqh,30px)!important;
+  }
+  body[data-tab="0"] #view .g57sources img.g57art {
+    width:100%!important; height:100%!important; min-height:0!important; max-height:none!important;
+    margin:0!important; object-fit:contain!important; transform:none!important;
+  }
+  body[data-tab="0"] #view .g57sources .g57drop {height:100%!important; margin:0!important}
+  body[data-tab="0"] #view .g57sources .g57reading {
+    display:flex!important; align-items:center!important; justify-content:center!important; gap:clamp(3px,1vw,12px)!important;
+    height:100%!important; min-height:0!important; margin:0!important; padding:0 4px!important; white-space:nowrap!important;
+  }
+  body[data-tab="0"] #view .g57sources .g57reading :is(b,span,em) {
+    font-size:clamp(12px,min(2vw,3.3cqh),23px)!important; line-height:1!important;
+  }
+  body[data-tab="0"] #view .g57 .g57wires,
+  body[data-tab="0"] #view .g57 .g57bus svg {
+    height:100%!important; width:100%!important; margin:0!important;
+  }
+  body[data-tab="0"] #view .g57 .g57bus {
+    width:clamp(160px,min(30vw,27cqh),340px)!important; justify-self:center!important; height:100%!important;
+  }
+  body[data-tab="0"] #view .g57 .g57middle {
+    display:grid!important; align-items:stretch!important;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.05fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    padding:clamp(22px,6cqh,46px) 0 0!important; gap:clamp(6px,1vw,13px)!important;
+  }
+  body[data-tab="0"] #view .g57middle>.g57out {
+    top:0!important; height:clamp(30px,8cqh,68px)!important; margin:0!important;
+  }
+  body[data-tab="0"] #view .g57middle :is(.g57battery,.g57rv) {
+    display:grid!important; align-content:stretch!important; align-items:stretch!important;
+    grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr)!important;
+    height:100%!important; min-height:0!important; max-height:none!important; margin:0!important; transform:none!important;
+  }
+  body[data-tab="0"] #view .g57middle .g57battery>.v325-battery {
+    inset:clamp(7px,1.3cqh,15px) 0 auto!important; transform:none!important;
+    height:calc(100% - clamp(23px,3.8cqh,51px))!important;
+  }
+  body[data-tab="0"] #view .g57middle .g57rv {
+    grid-template-rows:minmax(0,1fr) clamp(18px,4cqh,32px)!important; gap:3px!important;
+  }
+  body[data-tab="0"] #view .g57middle :is(.g57battery,.g57rv)>img.g57art {
+    display:block!important; position:static!important; width:100%!important; height:100%!important;
+    min-height:0!important; max-height:100%!important; margin:0!important; object-fit:contain!important; transform:none!important;
+  }
+  body[data-tab="0"] #view .g57middle .g57rv>.g57reading {
+    display:flex!important; flex-direction:row!important; align-items:center!important; justify-content:center!important;
+    flex-wrap:nowrap!important; gap:5px!important; padding:1px 5px!important; margin:0!important; height:100%!important; min-height:0!important;
+    font-size:clamp(10px,2.4cqh,18px)!important;
+  }
+  body[data-tab="0"] #view .g57middle .g57rv>.g57reading b {font-size:clamp(12px,3.2cqh,25px)!important}
+  body[data-tab="0"] #view .g57middle .g57bms {
+    min-height:0!important; padding:clamp(3px,.8cqh,8px)!important;
+    gap:3px!important;
+  }
+  body[data-tab="0"] #view .g57bms h3 {margin:0!important;font-size:clamp(12px,2.5cqh,22px)!important;line-height:1.1!important}
+  body[data-tab="0"] #view .g57bms .battery-summary-data .g57row {
+    padding:1px 3px!important; min-height:0!important; line-height:1.04!important;
+  }
+  body[data-tab="0"] #view .g57bms .battery-summary-data .g57row span {
+    font-size:clamp(9px,min(1.5vw,2.4cqh),16px)!important;
+  }
+  body[data-tab="0"] #view .g57bms .battery-summary-data .g57row b {
+    font-size:clamp(11px,min(2.4vw,3.3cqh),26px)!important;
+  }
+  body[data-tab="0"] #view .g57bms .battery-charge-dial {font-size:clamp(13px,3.6cqh,26px)!important}
+  body[data-tab="0"] #view .g57 .g57bottom {
+    grid-template-rows:minmax(0,1fr)!important; gap:clamp(6px,1vw,13px)!important;
+    align-items:stretch!important; align-self:stretch!important;
+  }
+  body[data-tab="0"] #view .g57bottom>.g57frame {
+    display:grid!important; grid-template-rows:auto minmax(0,1fr)!important;
+    margin:0!important; box-sizing:border-box!important; min-height:0!important;
+    padding:clamp(3px,.9cqh,8px)!important; gap:2px!important;
+  }
+  body[data-tab="0"] #view .g57bottom h3 {
+    font-size:clamp(12px,2.9cqh,21px)!important; margin:0!important; line-height:1.05!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance {
+    grid-template-rows:minmax(0,1fr)!important; min-height:0!important; margin:0!important;
+    align-content:stretch!important; align-items:stretch!important; gap:4px!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57balance>div {
+    display:grid!important; grid-template-rows:minmax(10px,1fr) auto auto!important; place-items:center!important;
+    min-height:0!important; padding:1px 2px!important; gap:2px!important; text-align:center!important;
+    font-size:clamp(10px,min(1.8vw,2.5cqh),17px)!important; line-height:1.05!important;
+  }
+  body[data-tab="0"] #view .g57balance .g57balicon {
+    height:100%!important; max-height:clamp(15px,4cqh,34px)!important;
+  }
+  body[data-tab="0"] #view .g57balance .g57balicon svg {height:100%!important; width:auto!important}
+  body[data-tab="0"] #view .g57balance b {
+    font-size:clamp(12px,min(2.2vw,3.4cqh),26px)!important; line-height:1!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57gas {
+    grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important; grid-template-rows:minmax(0,1fr)!important;
+    min-height:0!important; align-items:center!important; height:100%!important; width:100%!important; max-width:100%!important;
+    margin:0!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57tank,
+  body[data-tab="0"] #view .g57bottom .g57tankart {
+    width:100%!important; height:100%!important; min-height:0!important;
+    max-height:100%!important; grid-template-rows:minmax(0,1fr)!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57gas>div:nth-child(2) {min-height:0!important; align-self:center!important; padding:0!important}
+  body[data-tab="0"] #view .g57bottom .g57tankart {height:100%!important; min-height:0!important; display:grid!important; place-items:center!important}
+  body[data-tab="0"] #view .g57bottom .g57tankart img {height:100%!important; max-height:100%!important; object-fit:contain!important}
+  body[data-tab="0"] #view .g57bottom .g57gas .g57row {
+    padding-block:1px!important; line-height:1.03!important; font-size:clamp(10px,2.35cqh,16px)!important;
+  }
+  body[data-tab="0"] #view .g57bottom .g57gas .g57row b {font-size:clamp(12px,3.2cqh,23px)!important}
+
+  /* Solar: distribute the whole row and reserve a proportional width for each image. */
+  body[data-tab="1"] #view:has(>.solar-page) {
+    container-type:size!important;
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:minmax(145px,.73fr) minmax(200px,1fr)!important; align-content:stretch!important;
+    overflow:auto!important; gap:clamp(5px,.75vw,11px)!important; padding:3px!important;
+  }
+  body[data-tab="1"] #view>.solar-page {
+    grid-column:1/-1!important; grid-row:1!important;
+    display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr)!important; align-content:stretch!important;
+    align-items:stretch!important; gap:clamp(6px,.75vw,11px)!important; padding:0!important;
+  }
+  body[data-tab="1"] #view>.solar-page>.device {
+    display:grid!important; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important;
+    align-items:center!important; align-content:center!important; min-height:0!important;
+    gap:clamp(4px,.7vw,10px)!important; padding:clamp(4px,.9vw,13px)!important;
+    margin:0!important;
+  }
+  body[data-tab="1"] #view>.solar-page .source-art {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; align-items:center!important;
+    width:100%!important; gap:3px!important;
+    height:clamp(72px,24cqh,180px)!important; max-height:none!important; min-height:0!important; margin:0!important;
+  }
+  body[data-tab="1"] #view>.solar-page .source-art>svg {
+    height:100%!important; width:100%!important; min-width:0!important; max-width:none!important;
+    max-height:none!important; background-size:contain!important;
+  }
+  body[data-tab="1"] #view>.solar-page .v336-solar-led {
+    width:clamp(11px,1.2vw,18px)!important; height:clamp(11px,1.2vw,18px)!important;
+    right:2%!important; bottom:14%!important;
+  }
+  body[data-tab="1"] #view>.solar-page .device>.source-art+div {
+    display:grid!important; align-content:center!important; min-width:0!important;
+    gap:clamp(4px,1.6cqh,14px)!important; margin:0!important; text-align:center!important;
+  }
+  body[data-tab="1"] #view>.solar-page .device small {
+    font-size:clamp(11px,min(1.65vw,3.2cqh),23px)!important; line-height:1.1!important;
+  }
+  body[data-tab="1"] #view>.solar-page .device .value {
+    font-size:clamp(20px,min(3.2vw,6cqh),48px)!important; line-height:1.04!important; margin:0!important; white-space:nowrap!important;
+  }
+  body[data-tab="1"] #view>.solar-page ~ .section {grid-row:2!important; margin:0!important; padding:0!important; min-height:0!important; height:auto!important}
+  body[data-tab="1"] #view>.solar-page+.section {grid-column:1!important}
+  body[data-tab="1"] #view>.solar-page~.energy-history {grid-column:2!important}
+  body[data-tab="1"] #view>.solar-page ~ .section>.panel {
+    height:100%!important; min-height:0!important; margin:0!important; box-sizing:border-box!important;
+  }
+  body[data-tab="1"] #view .v382-solar-breakdown {
+    font-size:clamp(13px,min(1.55vw,3cqh),23px)!important; line-height:1.08!important; white-space:normal!important;
+  }
+  body[data-tab="1"] #view>.solar-page ~ .section h2 {font-size:clamp(16px,min(2vw,4cqh),25px)!important; line-height:1.1!important}
+  body[data-tab="1"] #view .energy-history .meter {min-height:7px!important}
+
+  /* Battery: crop the source below the watch art, without stretching it. */
+  body[data-tab="2"] #view>.battery-page {
+    zoom:1!important; transform:none!important; height:100%!important; min-height:0!important;
+  }
+  body[data-tab="2"] #view .watch-battery {
+    container-type:size!important; position:relative!important;
+    height:100%!important; min-height:0!important; max-width:none!important; max-height:none!important;
+    background:radial-gradient(ellipse at 38% 30%,#183854,#07182b 62%)!important;
+  }
+  body[data-tab="2"] #view .watch-battery :is(.watch-art,.watch-ring,.battery-charge-dial) {
+    --watch-width:min(45cqw,97cqh);
+    --watch-height:calc(var(--watch-width)*1.512);
+    --watch-left:calc(24cqw - var(--watch-width) / 2);
+    --watch-top:calc(50cqh - var(--watch-height)*.334);
+    box-sizing:border-box!important;
+  }
+  body[data-tab="2"] #view .watch-battery>.watch-art {
+    inset:auto!important; left:var(--watch-left)!important; top:var(--watch-top)!important;
+    width:var(--watch-width)!important; height:calc(var(--watch-height)*.668)!important;
+    background-size:var(--watch-width) var(--watch-height)!important; background-position:top left!important;
+  }
+  body[data-tab="2"] #view .watch-battery .watch-ring {
+    left:calc(var(--watch-left) + var(--watch-width)*.215)!important;
+    top:calc(var(--watch-top) + var(--watch-height)*.1305)!important;
+    width:calc(var(--watch-width)*.562)!important; height:calc(var(--watch-width)*.562)!important;
+  }
+  body[data-tab="2"] #view .watch-battery .battery-charge-dial {
+    left:calc(var(--watch-left) + var(--watch-width)*.301)!important;
+    top:calc(var(--watch-top) + var(--watch-height)*.237)!important;
+    width:calc(var(--watch-width)*.393)!important; height:calc(var(--watch-height)*.112)!important;
+    display:grid!important; place-items:center!important; padding:0!important;
+    font-size:clamp(22px,min(5.4cqw,8.4cqh),76px)!important; line-height:1!important;
+    background:none!important; text-align:center!important; transform:none!important;
+  }
+  body[data-tab="2"] #view .watch-battery .battery-charge-dial::after {
+    inset:-4% -4%!important; border-radius:50%!important;
+    background:radial-gradient(ellipse,#05162a 0%,#0a1e35 60%,#0c2541 71%,transparent 95%)!important;
+  }
+  body[data-tab="2"] #view .watch-battery .battery-charge-dial b {margin:0!important; padding:0!important; line-height:1!important; transform:none!important}
+  body[data-tab="2"] #view .watch-battery .battery-summary-data {
+    position:absolute!important; inset:12% 2% 12% 50%!important;
+    display:grid!important; grid-template:repeat(2,minmax(0,1fr)) auto / repeat(3,minmax(0,1fr))!important;
+    gap:clamp(4px,1.15vw,16px)!important;
+  }
+  body[data-tab="2"] #view .watch-battery .g57row {
+    position:static!important; inset:auto!important; margin:0!important;
+    display:grid!important; align-content:center!important; justify-content:stretch!important;
+    justify-items:center!important; align-items:center!important; text-align:center!important;
+    min-width:0!important; min-height:0!important; width:auto!important; height:auto!important;
+    white-space:normal!important; padding:3px!important; gap:5px!important;
+    border:1px solid #e8bc67!important; border-radius:4px 10px!important;
+    font-size:clamp(13px,min(3.1cqw,7cqh),48px)!important; line-height:1.05!important;
+  }
+  body[data-tab="2"] #view .watch-battery .g57row:not(.watch-status) {
+    background:linear-gradient(150deg,#1c4268,#081828)!important;
+  }
+  body[data-tab="2"] #view .watch-battery .g57row::before,
+  body[data-tab="2"] #view .watch-battery .g57row::after {content:none!important}
+  body[data-tab="2"] #view .watch-battery .g57row span {
+    position:static!important; inset:auto!important; width:100%!important; height:auto!important; clip-path:none!important;
+    overflow:visible!important; text-align:center!important; line-height:1.1!important; padding:0!important;
+    font-size:clamp(11px,min(1.65cqw,4.6cqh),21px)!important; color:#ffebbb!important;
+  }
+  body[data-tab="2"] #view .watch-battery .g57row b {
+    position:static!important; inset:auto!important; width:100%!important; height:auto!important;
+    display:block!important; padding:0!important; text-align:center!important; transform:none!important;
+    font-size:inherit!important; line-height:1.05!important; overflow-wrap:anywhere!important;
+  }
+  body[data-tab="2"] #view .watch-battery .g57row:nth-child(-n+3):not(.watch-status) b {color:#ffd47e!important}
+  body[data-tab="2"] #view .watch-battery .watch-status {
+    grid-column:1/-1!important; background:linear-gradient(#16401c,#0a2414)!important;
+    padding:clamp(5px,1.3cqh,12px)!important; min-height:30px!important;
+    font-size:clamp(13px,min(2.35cqw,5.2cqh),31px)!important;
+  }
+  body[data-tab="2"] #view .watch-battery .watch-status[data-state="DESCARGA"] {background:linear-gradient(#741d28,#3d101b)!important}
+}
+@media (min-width:700px) and (hover:hover) and (pointer:fine) and (orientation:portrait) {
+  body[data-tab="0"] #view>.g57 {grid-template-rows:32px 38px minmax(0,1fr) clamp(29px,4cqh,50px) 45px minmax(0,1.3fr) clamp(120px,15cqh,160px)!important}
+  body[data-tab="0"] #view .g57 .g57middle {padding-top:clamp(37px,5cqh,60px)!important}
+  body[data-tab="1"] #view>.solar-page>.device {
+    grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr) auto!important;
+    align-content:stretch!important;
+  }
+  body[data-tab="1"] #view>.solar-page .source-art {max-height:100%!important; height:100%!important}
+  body[data-tab="1"] #view>.solar-page .device .value {font-size:clamp(20px,4.6vw,47px)!important}
+  body[data-tab="2"] #view .watch-battery :is(.watch-art,.watch-ring,.battery-charge-dial) {
+    --watch-width:min(65cqw,54cqh); --watch-left:calc(50cqw - var(--watch-width) / 2);
+    --watch-top:calc(30cqh - var(--watch-height)*.334);
+  }
+  body[data-tab="2"] #view .watch-battery .battery-summary-data {inset:61% 4% 4%!important}
+  body[data-tab="2"] #view .watch-battery .g57row {font-size:clamp(16px,4.9cqw,50px)!important}
+  body[data-tab="2"] #view .watch-battery .g57row span {font-size:clamp(12px,2.3cqw,22px)!important}
+  body[data-tab="2"] #view .watch-battery .battery-charge-dial {font-size:clamp(24px,8.5cqw,80px)!important}
+}
+}
+/* Only desktop pointers. Layer precedes legacy important rules. */
+@layer v433Controls {
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  body[data-tab="3"] #view > .truma-page {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:auto clamp(82px,13dvh,132px) auto minmax(min-content,1fr)!important;
+    align-content:stretch!important; align-items:stretch!important; justify-content:stretch!important;
+    position:relative!important; inset:auto!important; margin:0!important;
+    inline-size:100%!important; max-inline-size:none!important;
+    block-size:auto!important; min-block-size:100%!important; max-block-size:none!important;
+    padding:clamp(5px,1.3dvh,12px)!important;
+    gap:clamp(6px,1.15dvh,12px)!important;
+    box-sizing:border-box!important; zoom:1!important; transform:none!important;
+  }
+  body[data-tab="3"] #view .truma-page > * {
+    box-sizing:border-box!important; position:relative!important; inset:auto!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    margin:0!important; width:auto!important; max-width:none!important;
+    transform:none!important; zoom:1!important;
+  }
+  body[data-tab="3"] #view .truma-page > .note {grid-area:1/1/2/-1!important; font-size:14px!important; margin-inline:4px!important; text-align:center!important}
+  body[data-tab="3"] #view .truma-page > .truma-readings {
+    grid-area:2/1/3/-1!important; display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr)!important; align-items:stretch!important;
+    gap:clamp(6px,1.15dvh,12px)!important; overflow:visible!important;
+  }
+  body[data-tab="3"] #view .truma-readings > :is(.panel,.truma-reference) {
+    display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important;
+    position:relative!important; inset:auto!important; margin:0!important;
+    min-width:0!important; min-height:0!important; max-height:none!important; height:auto!important;
+    grid-area:auto!important; gap:4px!important; text-align:center!important;
+  }
+  body[data-tab="3"] #view .truma-reference img {
+    width:min(94%,220px)!important; height:100%!important; max-width:none!important;
+    max-height:100%!important; object-fit:contain!important; object-position:center!important;
+    transform:none!important; margin:auto!important;
+  }
+  body[data-tab="3"] #view .truma-readings small {font-size:clamp(13px,1.25vw,19px)!important}
+  body[data-tab="3"] #view .truma-readings .value {font-size:clamp(18px,2.1vw,37px)!important}
+  body[data-tab="3"] #view .truma-page > .general {
+    grid-area:3/1/4/-1!important; display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(13rem,1.15fr) minmax(0,1fr)!important;
+    grid-template-rows:auto!important; align-items:center!important; align-content:center!important;
+    min-block-size:calc(clamp(58px,8.5dvh,78px) + 14px)!important;
+    padding:5px 12px!important; gap:9px!important;
+  }
+  body[data-tab="3"] #view .truma-page > .general > * {
+    grid-area:auto!important; position:relative!important; inset:auto!important;
+    min-height:0!important; margin:0!important; align-self:center!important;
+    transform:none!important;
+  }
+  body[data-tab="3"] #view .truma-page > .general > .note {
+    text-align:center!important; line-height:1.2!important; font-size:13px!important;
+  }
+  body[data-tab="3"] #view .truma-page .general > .security-row {
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    padding:0!important; gap:12px!important; overflow:visible!important;
+  }
+  body[data-tab="3"] #view .truma-page .security-lock {
+    position:relative!important; inset:auto!important; transform:none!important;
+    width:clamp(58px,8.5dvh,78px)!important; height:clamp(58px,8.5dvh,78px)!important;
+    min-width:0!important; min-height:0!important; max-height:none!important; flex:none!important; margin:0!important;
+  }
+  body[data-tab="3"] #view .truma-page .security-lock img {
+    position:static!important; width:100%!important; height:100%!important; max-height:none!important;
+    object-fit:contain!important; transform:none!important; margin:0!important;
+  }
+  body[data-tab="3"] #view .truma-page > .panel:nth-child(4) {grid-area:4/1/5/2!important}
+  body[data-tab="3"] #view .truma-page > .panel:nth-child(5) {grid-area:4/2/5/3!important}
+  body[data-tab="3"] #view .truma-page > .panel:not(.general) {
+    display:flex!important; flex-direction:column!important; align-items:stretch!important;
+    justify-content:space-evenly!important; gap:clamp(5px,1dvh,12px)!important;
+    padding:clamp(8px,1.8dvh,18px)!important;
+    overflow:visible!important;
+  }
+  body[data-tab="3"] #view .truma-page > .panel:not(.general) > * {
+    position:relative!important; inset:auto!important; transform:none!important;
+    margin:0!important; height:auto!important; min-height:0!important; max-height:none!important;
+    flex-shrink:0!important;
+  }
+  body[data-tab="3"] #view .truma-page :is(.mode,.temperature-stepper,.row) {
+    min-width:0!important; gap:clamp(5px,1vw,14px)!important; align-items:center!important;
+  }
+  body[data-tab="3"] #view .truma-page .row b {font-size:clamp(14px,1.5vw,21px)!important}
+  body[data-tab="3"] #view .truma-page :is(.v338-switch,.temperature-stepper,.mode) button {
+    min-height:clamp(40px,6.1dvh,59px)!important; height:auto!important; max-height:none!important;
+    min-width:clamp(43px,6vw,82px)!important; padding:4px 8px!important;
+    font-size:clamp(13px,1.4vw,19px)!important;
+  }
+  body[data-tab="3"] #view .truma-page .temperature-stepper button {font-size:clamp(26px,3vw,40px)!important; line-height:1!important}
+  body[data-tab="3"] #view .truma-page .mode button {overflow-wrap:anywhere!important}
+  body[data-tab="3"] #view .truma-page .water-live-v267 {font-size:clamp(13px,1.3vw,17px)!important; line-height:1.25!important}
+  body[data-tab="3"] #view .truma-page .mode {
+    display:grid!important; grid-auto-flow:column!important; grid-auto-columns:minmax(0,1fr)!important; grid-template-columns:none!important;
+  }
+
+  body[data-tab="7"] #view > .air-gold {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(min-content,1fr) auto auto auto auto auto auto!important;
+    justify-content:stretch!important; align-content:stretch!important; align-items:stretch!important;
+    box-sizing:border-box!important; height:auto!important; min-height:100%!important; max-height:none!important;
+    padding:clamp(7px,1.25dvh,14px)!important; gap:clamp(5px,1dvh,11px)!important;
+    position:relative!important; inset:auto!important; transform:none!important; zoom:1!important;
+  }
+  body[data-tab="7"] #view .air-gold > * {
+    grid-column:1!important; grid-row:auto!important;
+    min-width:0!important; min-height:0!important; margin:0!important;
+    position:relative!important; inset:auto!important; transform:none!important;
+  }
+  body[data-tab="7"] #view .air-head {display:flex!important; align-items:center!important; justify-content:space-between!important; gap:12px!important}
+  body[data-tab="7"] #view .air-head h2 {font-size:clamp(17px,2vw,26px)!important}
+  body[data-tab="7"] #view .air-head b {font-size:clamp(12px,1.2vw,16px)!important}
+  body[data-tab="7"] #view .air-gold > .air-main {
+    display:grid!important;
+    grid-template-columns:minmax(0,1.52fr) minmax(0,1fr) minmax(0,.92fr)!important;
+    grid-template-rows:minmax(0,1fr)!important; gap:clamp(6px,1vw,14px)!important;
+  }
+  body[data-tab="7"] #view .air-main > .air-box {
+    grid-area:auto!important; width:auto!important; max-width:none!important;
+    height:auto!important; max-height:none!important; min-height:0!important;
+    position:relative!important; inset:auto!important; transform:none!important;
+    display:grid!important; align-content:center!important; justify-items:stretch!important;
+    padding:clamp(7px,1.25dvh,14px)!important; gap:clamp(7px,1.3dvh,15px)!important;
+  }
+  body[data-tab="7"] #view .air-main > .air-device {
+    grid-template-columns:minmax(0,1.43fr) minmax(0,1fr)!important;
+    align-items:center!important; justify-items:center!important; overflow:visible!important;
+  }
+  body[data-tab="7"] #view .air-device .air-visual {
+    width:100%!important; max-width:295px!important; height:auto!important;
+    max-height:none!important; aspect-ratio:1.55!important;
+  }
+  body[data-tab="7"] #view .air-device .air-art {
+    display:block!important; width:100%!important; height:100%!important; max-height:none!important;
+    object-fit:contain!important; object-position:center!important;
+  }
+  body[data-tab="7"] #view .air-broad {
+    width:100%!important; max-width:170px!important; gap:2px!important; align-self:center!important;
+  }
+  body[data-tab="7"] #view .air-broad svg {
+    display:block!important; width:min(100%,150px)!important; height:auto!important; max-height:none!important;
+  }
+  body[data-tab="7"] #view .air-broad b {font-size:clamp(11px,1.3vw,17px)!important}
+  body[data-tab="7"] #view .air-box .air-temp {
+    display:grid!important; grid-template-columns:44px minmax(0,1fr) 44px!important;
+    gap:6px!important; align-items:center!important; text-align:center!important;
+    justify-content:stretch!important; justify-items:stretch!important;
+  }
+  body[data-tab="7"] #view .air-temp button {
+    height:44px!important; min-height:44px!important; max-height:44px!important;
+    width:44px!important; min-width:0!important; max-width:44px!important;
+    transform:none!important; margin:0!important; padding:0!important; line-height:1!important; font-size:28px!important;
+  }
+  body[data-tab="7"] #view .air-temp .air-number {
+    font-size:clamp(22px,3.8vw,48px)!important; white-space:nowrap!important; line-height:1!important;
+  }
+  body[data-tab="7"] #view .air-box input[type="range"] {display:block!important; width:100%!important; height:24px!important; margin:0!important}
+  body[data-tab="7"] #view .air-power {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;align-self:center!important;align-content:center!important;height:auto!important;min-height:0!important}
+  body[data-tab="7"] #view .air-power button {
+    display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important;
+    gap:3px!important; height:clamp(58px,9dvh,90px)!important; min-height:0!important; max-height:none!important;
+    min-width:0!important; line-height:1.15!important; font-size:clamp(13px,1.35vw,18px)!important;
+    padding:4px 3px!important;
+  }
+  body[data-tab="7"] #view .air-power-art {width:40px!important; height:clamp(23px,4.7dvh,39px)!important; margin:0!important; object-fit:contain!important}
+  body[data-tab="7"] #view .air-modes button {
+    height:clamp(52px,8.6dvh,77px)!important; min-height:0!important; max-height:none!important;
+    padding:4px!important; font-size:clamp(12px,1.27vw,17px)!important; gap:3px!important;
+  }
+  body[data-tab="7"] #view .air-mode-art {width:clamp(25px,4.7dvh,40px)!important;height:clamp(25px,4.7dvh,40px)!important;object-fit:contain!important}
+  body[data-tab="7"] #view .air-speeds button,
+  body[data-tab="7"] #view .air-actions button {
+    height:clamp(35px,5.1dvh,46px)!important; min-height:0!important; max-height:none!important;
+    font-size:clamp(13px,1.2vw,17px)!important; padding:4px 5px!important;
+    line-height:1.15!important;
+  }
+  body[data-tab="7"] #view .air-fan {width:20px!important;height:20px!important;object-fit:contain!important}
+  body[data-tab="7"] #view .air-result, body[data-tab="7"] #view .air-gold > small {font-size:clamp(12px,1.16vw,16px)!important;line-height:1.2!important}
+}
+@media (min-width:700px) and (max-width:980px) and (orientation:portrait) and (hover:hover) and (pointer:fine) {
+  body[data-tab="7"] #view .air-gold > .air-main {grid-template-columns:1fr 1fr!important;grid-template-rows:minmax(0,1fr) auto!important}
+  body[data-tab="7"] #view .air-main > .air-device {grid-column:1/-1!important;justify-content:center!important;grid-template-columns:minmax(0,255px) minmax(0,165px)!important}
+}
+}
+/* V4.33: PC-only equipment and settings. The existing controls and artwork are reused. */
+@layer v433Dom {
+@media (min-width:700px) and (hover:hover) and (pointer:fine) {
+  body[data-tab="5"] #view {
+    display:flex!important; flex-direction:column!important; align-items:stretch!important;
+    padding:3px!important; overflow-x:hidden!important; overflow-y:auto!important;
+  }
+  body[data-tab="5"] #view > .gp47 {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-areas:none!important; grid-template-rows:auto minmax(min-content,1fr) auto!important;
+    gap:clamp(7px,1.2dvh,13px)!important;
+    flex:1 0 auto!important; place-items:stretch!important;
+    box-sizing:border-box!important; width:100%!important; max-width:none!important; height:auto!important; min-width:0!important;
+    min-height:100%!important; max-height:none!important;
+    margin:0!important; padding:clamp(8px,1.5dvh,16px)!important;
+    overflow:visible!important; zoom:1!important; transform:none!important;
+  }
+  body[data-tab="5"] #view .gp47 > .ew6bar {
+    display:flex!important; position:static!important; width:auto!important;
+    justify-self:center!important; margin:0!important; color:#edd18a!important;
+    font:600 clamp(12px,1.4dvh,16px)/1.3 system-ui,sans-serif!important;
+  }
+  body[data-tab="5"] #view .gp47 > small {
+    font:500 clamp(12px,1.55dvh,16px)/1.35 system-ui,sans-serif!important;
+    display:flex!important; flex-wrap:wrap!important; text-align:center!important; position:static!important;
+    color:#eaddbc!important; margin:0!important;
+  }
+  body[data-tab="5"] #view .gp47-art {
+    display:grid!important; grid-auto-flow:row!important; position:relative!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important; grid-template-areas:none!important;
+    grid-template-rows:minmax(134px,1fr) minmax(150px,1.13fr)!important;
+    gap:clamp(7px,1.15dvh,13px)!important; align-items:stretch!important;
+    width:auto!important; height:100%!important; max-height:none!important; min-height:0!important;
+    margin:0!important; padding:0!important; box-sizing:border-box!important; overflow:visible!important;
+    background:none!important; border:0!important; box-shadow:none!important;
+  }
+  body[data-tab="5"] #view .gp47-art::before, body[data-tab="5"] #view .gp47-art::after,
+  body[data-tab="5"] #view .gp47-art > :is(.gp47-screen,.gp47-value,.dom83label,.dom83note,.garage54shade,.ew57shade,.meter52-cloud) {
+    display:none!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button:is(.ew6,.meter49-state,.garage53) {
+    position:relative!important; inset:auto!important; box-sizing:border-box!important;
+    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(124px,.73fr)!important;
+    grid-template-rows:minmax(88px,1fr)!important; place-items:center!important;
+    gap:clamp(6px,1.2vw,18px)!important; align-self:stretch!important; justify-self:stretch!important;
+    width:auto!important; height:auto!important; min-height:0!important; min-width:0!important;
+    max-height:none!important; max-width:none!important;
+    margin:0!important; padding:clamp(9px,1.45dvh,16px)!important;
+    transform:none!important; overflow:hidden!important;
+    border:1px solid #bc9650!important; border-radius:14px!important;
+    color:#ffe4a0!important; background:radial-gradient(ellipse at 30% 0,#173954,#071322 80%)!important;
+    box-shadow:inset 0 0 0 2px #86653755,0 2px 6px #0007!important;
+    pointer-events:none!important; opacity:1!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="0"] {grid-area:1 / 1!important}
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="1"] {grid-area:1 / 2!important}
+  body[data-tab="5"] #view .gp47-art > button.meter49-state {grid-area:2 / 1!important}
+  body[data-tab="5"] #view .gp47-art > button.garage53 {grid-area:2 / 2!important}
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-state="on"] {
+    border-color:#79dba3!important; box-shadow:inset 0 0 15px #3ac18436!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6::before {
+    content:""!important; display:block!important; grid-area:1 / 1!important;
+    position:static!important; inset:auto!important;
+    width:100%!important; height:100%!important; min-height:75px!important; max-height:220px!important;
+    background:url("../warm.webp") center / contain no-repeat!important;
+    clip-path:none!important; mask-image:radial-gradient(ellipse 65% 58% at 50% 50%,#000 58%,transparent 100%)!important; -webkit-mask-image:radial-gradient(ellipse 65% 58% at 50% 50%,#000 58%,transparent 100%)!important;
+    border:0!important; box-shadow:none!important; opacity:1!important; mix-blend-mode:normal!important;
+    filter:grayscale(1) brightness(.46) contrast(1.05) drop-shadow(0 3px 4px #0008)!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="0"][data-state="on"]::before {
+    filter:brightness(1.15) saturate(1.22) drop-shadow(0 3px 5px #ffbd3670)!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="1"][data-state="on"]::before {
+    filter:hue-rotate(175deg) saturate(1.4) brightness(1.15) drop-shadow(0 3px 5px #49aaff70)!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button:not(.ew6)::before,
+  body[data-tab="5"] #view .gp47-art > button::after {display:none!important; content:none!important}
+  body[data-tab="5"] #view .gp47-art .v152meter {
+    display:block!important; grid-area:1 / 1!important; position:relative!important; inset:auto!important;
+    background:url("../meter.webp") center / 100% 100% no-repeat!important;
+    width:min(100%,385px)!important; height:auto!important; max-height:none!important;
+    aspect-ratio:488/219!important; margin:0!important; overflow:hidden!important;
+    container-type:inline-size!important; border:0!important; border-radius:10px!important;
+    box-shadow:none!important; mask:none!important; -webkit-mask:none!important; clip-path:none!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v152meter .v156-screen {
+    position:absolute!important; inset:23.5% 22.8% 10.5% 32.5%!important;
+    display:flex!important; flex-direction:column!important; justify-content:space-evenly!important;
+    gap:0!important; padding:0 2%!important; margin:0!important; overflow:hidden!important;
+    font:700 clamp(7px,3.8cqw,14px)/1 system-ui,sans-serif!important; font-variant-numeric:tabular-nums!important;
+    color:#eef5ff!important; background:#031322!important; text-align:center!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v152meter .v156-screen span {
+    display:flex!important; justify-content:space-between!important; width:100%!important;
+    font-size:inherit!important; line-height:1!important; margin:0!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v152meter .v156-screen :is(strong,i,b) {font-size:inherit!important; line-height:1!important}
+  body[data-tab="5"] #view .gp47-art .v164garage {
+    display:block!important; grid-area:1 / 1!important; position:static!important; inset:auto!important;
+    width:min(100%,340px)!important; height:auto!important; max-height:min(100%,220px)!important;
+    aspect-ratio:448/278!important; object-fit:contain!important;
+    margin:0!important; filter:brightness(.77) saturate(.72)!important;
+    border:0!important; box-shadow:none!important; clip-path:ellipse(55% 52% at center)!important;
+  }
+  body[data-tab="5"] #view .gp47-art .garage53[data-lit="yes"] .v164garage {
+    filter:brightness(1.07) saturate(.9)!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v156-action {
+    display:flex!important; position:static!important; inset:auto!important; box-sizing:border-box!important;
+    grid-area:1 / 2!important; align-items:center!important; justify-content:center!important; text-align:center!important;
+    width:min(100%,220px)!important; min-width:0!important; height:auto!important; min-height:44px!important; max-height:none!important;
+    margin:0!important; padding:7px 9px!important; border-radius:9px!important; white-space:normal!important;
+    font:750 clamp(13px,1.1vw,17px)/1.25 system-ui,sans-serif!important;
+    border:1px solid #cfa75b!important; color:#ffe8b1!important;
+    background:linear-gradient(160deg,#2c4157,#0b1928)!important;
+    box-shadow:inset 0 1px 3px #f4cd7260!important; text-shadow:none!important;
+    pointer-events:auto!important;
+  }
+  body[data-tab="5"] #view .gp47-art button:disabled .v156-action {pointer-events:none!important; color:#d5c6a5!important; border-color:#9c7945!important}
+  body[data-tab="5"] #view .gp47-art button:is([data-status="on"],[data-state="on"]) .v156-action {
+    background:linear-gradient(155deg,#236244,#0b3328)!important; color:#d5ffe4!important;
+  }
+  body[data-tab="5"] #view .gp47-art button:is(.garage53,.meter49-state) .v156-action {font-size:0!important}
+  body[data-tab="5"] #view .gp47-art button:is(.garage53,.meter49-state) .v156-action::after {
+    font:750 clamp(13px,1.1vw,17px)/1.25 system-ui,sans-serif!important;
+  }
+  body[data-tab="5"] #view .gp47-art .garage53 .v156-action::after {content:"ACCIONAR PUERTA"!important}
+  body[data-tab="5"] #view .gp47-art .meter49-state .v156-action::after {content:"TUYA · SIN CONEXIÓN"!important}
+  body[data-tab="5"] #view .gp47-art .meter49-state[data-status="on"] .v156-action::after {content:"ON · APAGAR"!important}
+  body[data-tab="5"] #view .gp47-art .meter49-state[data-status="off"] .v156-action::after {content:"OFF · ENCENDER"!important}
+  body[data-tab="5"] #view .gp47-art .meter49-state[data-status="pending"] .v156-action::after {content:"CONSULTANDO…"!important}
+
+  body[data-tab="6"] #view {
+    display:grid!important; box-sizing:border-box!important; align-content:stretch!important; align-items:stretch!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-areas:"messages chips" "read control" "tuya ewelink"!important;
+    grid-template-rows:repeat(3,minmax(max-content,auto))!important; gap:clamp(8px,1.25dvh,15px)!important;
+    padding:3px!important; overflow-x:hidden!important; overflow-y:auto!important;
+  }
+  body[data-tab="6"] #view #spity-message-panel {grid-area:messages!important; align-content:center!important}
+  body[data-tab="6"] #view > .panel:has(> #token) {grid-area:read!important}
+  body[data-tab="6"] #view > .panel:has(> #controlToken) {grid-area:control!important}
+  body[data-tab="6"] #view > #meter50settings {grid-area:tuya!important}
+  body[data-tab="6"] #view > .ew6settings {grid-area:ewelink!important}
+  body[data-tab="6"] #view > #chipControls {grid-area:chips!important; padding:0!important; border:0!important; background:none!important; box-shadow:none!important}
+  body[data-tab="6"] #view > :is(.panel,#chipControls),
+  body[data-tab="6"] #view > #chipControls > .panel {
+    position:relative!important; inset:auto!important; box-sizing:border-box!important; align-self:stretch!important;
+    width:auto!important; max-width:none!important; height:auto!important; max-height:none!important;
+    min-width:0!important; min-height:max-content!important; margin:0!important; transform:none!important; zoom:1!important;
+    overflow:visible!important; padding:clamp(8px,1dvh,14px)!important;
+    font:500 clamp(13px,1.65dvh,17px)/1.3 system-ui,sans-serif!important;
+  }
+  body[data-tab="6"] #view #chipControls {padding:0!important}
+  body[data-tab="6"] #view > #chipControls > .panel {height:100%!important}
+  body[data-tab="6"] #view .panel h2 {
+    margin:0 0 5px!important; color:#ffe1a0!important; font:800 clamp(16px,2.1dvh,22px)/1.15 system-ui,sans-serif!important;
+  }
+  body[data-tab="6"] #view .panel p {margin:3px 0!important; font-size:inherit!important; line-height:1.28!important}
+  body[data-tab="6"] #view .panel p:empty {display:none!important}
+  body[data-tab="6"] #view .panel label {display:block!important; margin:0 0 5px!important}
+  body[data-tab="6"] #view .panel input[type=password] {
+    box-sizing:border-box!important; font-size:inherit!important;
+    height:clamp(36px,4.4dvh,46px)!important; margin:5px 0!important; padding:6px 9px!important;
+  }
+  body[data-tab="6"] #view .panel button {
+    box-sizing:border-box!important; min-height:37px!important; max-height:none!important; height:auto!important;
+    max-width:100%!important; margin:3px 2px 0 0!important; padding:6px 10px!important;
+    font:700 clamp(12px,1.45dvh,16px)/1.14 system-ui,sans-serif!important; white-space:normal!important;
+  }
+  body[data-tab="6"] #view .spity-message-buttons {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:min(100%,560px)!important; gap:10px!important; margin:5px auto 0!important;
+  }
+  body[data-tab="6"] #view .spity-message-buttons button {
+    min-height:44px!important; width:100%!important; margin:0!important;
+    font:800 clamp(14px,1.65dvh,17px)/1.2 system-ui,sans-serif!important;
+  }
+  body[data-tab="6"] #view .chip-grid {
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:clamp(8px,1vw,16px)!important;
+  }
+  body[data-tab="6"] #view .chip-card {
+    display:grid!important; align-content:start!important; min-width:0!important;
+    gap:4px!important; padding:clamp(7px,1.35dvh,16px)!important;
+    font-weight:500!important;
+  }
+  body[data-tab="6"] #view .chip-head svg {
+    display:block!important; flex:none!important; width:clamp(74px,9.7dvh,116px)!important;
+    height:clamp(74px,9.7dvh,116px)!important;
+  }
+  body[data-tab="6"] #view .chip-head strong {font-size:clamp(14px,1.95dvh,20px)!important}
+  body[data-tab="6"] #view .chip-head small,
+  body[data-tab="6"] #view .chip-card > small,
+  body[data-tab="6"] #view .chip-state {font-size:clamp(12px,1.55dvh,16px)!important}
+  body[data-tab="6"] #view .chip-actions {margin:0!important; gap:7px!important}
+  body[data-tab="6"] #view .chip-actions button {position:relative!important; font-size:0!important; margin:0!important}
+  body[data-tab="6"] #view .chip-actions button::after {font:800 clamp(13px,1.7dvh,17px)/1.2 system-ui,sans-serif!important}
+  body[data-tab="6"] #view .chip-actions button:first-child::after {content:"ON"!important}
+  body[data-tab="6"] #view .chip-actions button:last-child::after {content:"OFF"!important}
+}
+@media (orientation:portrait) and (min-width:700px) and (hover:hover) and (pointer:fine) {
+  body[data-tab="5"] #view .gp47-art {grid-template-rows:minmax(165px,1fr) minmax(177px,1.1fr)!important}
+  body[data-tab="5"] #view .gp47-art > button:is(.ew6,.meter49-state,.garage53) {
+    grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(115px,1fr) auto!important; gap:8px!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v156-action {grid-area:2 / 1!important}
+  body[data-tab="6"] #view {grid-auto-rows:auto!important; grid-template-rows:repeat(3,minmax(max-content,auto))!important; align-content:stretch!important}
+  body[data-tab="6"] #view #chipControls > .panel {height:100%!important}
+}
+@media (orientation:landscape) and (max-height:730px) and (min-width:700px) and (hover:hover) and (pointer:fine) {
+  body[data-tab="6"] #view > :is(.panel,#chipControls),body[data-tab="6"] #view > #chipControls > .panel {padding:7px 10px!important}
+  body[data-tab="6"] #view #chipControls {padding:0!important}
+  body[data-tab="6"] #view .chip-head svg {width:75px!important;height:75px!important}
+}
+}
