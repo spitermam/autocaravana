@@ -19,3 +19,8 @@ Generar un HTML autocontenido con `python audit/make-energy-demo-v445.py /tmp/V4
 - Regresión específica en perfiles iPhone, iPad y ordenador (vertical y horizontal): geometría y gráficos frente a V4.44, pulsos verde/azul/naranja, reposo, lecturas guardadas/caducadas, ocultación, movimiento reducido, orientación y anclaje.
 - Chromium: comparadas además las seis vistas que no cambian en los seis formatos. Pruebas de reloj MQTT, reconexión de lectura, LED, caché y fin de año con MQTT.js y broker local; confirmaciones estrictas de Truma y rollover solar también comprobados. El broker de pruebas no tiene acceso a los equipos.
 - La grabación muestra los cambios de escenario en el HTML interactivo real. Pendiente: aprobación visual y prueba física en los dispositivos de Pedro. No se ha medido consumo o fluidez en equipos físicos.
+
+## Ajuste de color tras la prueba en iPhone
+- Con IP22 a 9,31 W y sin producción solar, el impulso recibía correctamente el tono azul. El núcleo CSS `#caedff` era casi blanco; el color más saturado se limitaba al halo, poco visible sobre un trazo fino.
+- Los núcleos verde, azul y naranja usan tonos saturados. Se conservan el halo, máscara, forma, degradado, trayectoria, grosor, cadencia y condición de actividad. No se toca la lógica de potencia ni comunicación.
+- Comprobación reproducible: caso de 9,31 W en Inicio, verificación de Inicio/Solar en seis formatos emulados y prueba de píxeles para los tres colores. La corrección no se despliega desde esta rama.

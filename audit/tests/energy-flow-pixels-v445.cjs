@@ -33,7 +33,10 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs/promises'),ass
   assert(max(at60[0][57])>max(at60[0][47])&&max(at60[0][47])>max(at60[0][37])&&max(at60[0][37])>max(at60[0][25]),'actual pixels increase in luminosity toward head');
   assert(max(at60[0][16])<5&&max(at60[0][63])<5&&max(at60[0][22])>4&&max(at60[0][58])>155,'pulse confined to ~40% of stretched path');
   assert(max(at60[2][42])>max(at60[2][52])&&max(at60[2][52])>max(at60[2][65]),'reverse path puts bright tip first');
-  assert(at60[0][57][1]>at60[0][57][0]&&at60[1][57][2]>at60[1][57][0]&&at60[2][42][0]>at60[2][42][2],'three real pulse colors');
+  const [rg,gg,bg]=at60[0][57], [rb,gb,bb]=at60[1][57], [ro,go,bo]=at60[2][42];
+  assert(gg-rg>=100&&gg-bg>=65,'green center stays saturated');
+  assert(bb-rb>=115&&bb-gb>=40,'blue center stays saturated');
+  assert(ro-go>=55&&ro-bo>=100,'orange center stays saturated');
   const overlap=await read(3.21);
   assert(max(overlap[0][3])>90&&max(overlap[0][91])>90,'next pulse starts while previous head still on wire');
   const repeat=await read(.21);

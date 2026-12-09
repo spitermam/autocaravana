@@ -10,7 +10,7 @@ const profiles=[
 const paths=['mppt50/resumen','mppt/resumen','shunt/resumen','cargador/resumen','bateria/corriente','bateria/soc'];
 const scenarios={
  solar:['128 W | 220 Wh','87 W | 95 Wh','35 W | 66 Wh','Sin 230 V','+12 A | +160 W | CARGA','78 %'],
- ip22:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Conectado | 140 W','+8 A | +108 W | CARGA','78 %'],
+ ip22:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Conectado | 9,31 W','+0,40 A | +5,30 W | CARGA','78 %'],
  discharge:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Sin 230 V','-7 A | -92 W | DESCARGA','78 %'],
  idle:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Sin 230 V','0 A | 0 W | REPOSO','78 %']
 };
@@ -116,7 +116,12 @@ async function motion(p,one){
    }
   }
   await state(p,'ip22',0);
+  assert.match(await p.locator('#view').innerText(),/9,31 W/);
   assert(await visiblePulse(p,'blue').count()>=2);
+  assert(await visiblePulse(p,'blue').evaluateAll(nodes=>nodes.every(e=>{
+   const [r,g,b]=(getComputedStyle(e).stroke.match(/\d+/g)||[]).map(Number);
+   return b-r>=115&&b-g>=40;
+  })),'at 9.31 W the painted core itself is blue, not just its halo');
   await pulseWidths(p,name,0);
   assert.equal(await visiblePulse(p,'orange').count(),0);
   await state(p,'discharge',0);
