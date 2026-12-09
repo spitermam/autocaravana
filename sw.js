@@ -1,10 +1,11 @@
-const C='camper-v433-20261209';
+const C='camper-v434-20261209';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
+const desktopDomStyles=new URL('./styles/domotica-v434.css',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of [...pages,alertModule,desktopStyles]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
+ for(const p of [...pages,alertModule,desktopStyles,desktopDomStyles]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -12,7 +13,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
 })()));
 self.addEventListener('fetch',e=>{
- if(e.request.url===alertModule||e.request.url===desktopStyles){
+ if(e.request.url===alertModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles){
   e.respondWith((async()=>{
    const c=await caches.open(C);
    const asset=await c.match(e.request.url);
