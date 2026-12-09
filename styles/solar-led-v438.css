@@ -1,0 +1,53 @@
+/* V4.38: the three Solar LEDs on desktop landscape, no changes to the art or cards. */
+@layer v438SolarLed {
+@media (min-width:700px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  /* The absolute grid item uses the exact same cell as the second SVG (device).
+     Compute the actual centered, contained bitmap rectangle within that cell. */
+  body[data-tab="1"] #view > .solar-page .source-art[data-device] > .v336-solar-led {
+    grid-area:1 / 2 / 2 / 3!important;
+    inset:0!important;
+    width:auto!important; height:auto!important; margin:0!important;
+    background:none!important; border:0!important; box-shadow:none!important;
+    container-type:size;
+    --pic-w:min(100cqw,calc(100cqh * var(--hardware-ratio)));
+    --pic-h:min(100cqh,calc(100cqw / var(--hardware-ratio)));
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device="mp50"] > .v336-solar-led {
+    --hardware-ratio:calc(239 / 147); --led-x:calc(120 / 239 - .5); --led-y:calc(134 / 147 - .5);
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device="mp30"] > .v336-solar-led {
+    --hardware-ratio:calc(237 / 147); --led-x:calc(117 / 237 - .5); --led-y:calc(134 / 147 - .5);
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device="reda"] > .v336-solar-led {
+    --hardware-ratio:calc(241 / 147); --led-x:calc(210 / 241 - .5); --led-y:calc(104 / 147 - .5);
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device] > .v336-solar-led::after,
+  body[data-tab="1"] #view > .solar-page .source-art[data-device="reda"] > .v336-solar-led[data-on="0"]::before {
+    content:""; position:absolute;
+    left:calc(50% + var(--pic-w) * var(--led-x));
+    top:calc(50% + var(--pic-h) * var(--led-y));
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+  }
+  /* The original REDARC bitmap contains a lit lamp. Neutralize just its glow
+     underneath the UI status dot when no production is confirmed. */
+  body[data-tab="1"] #view > .solar-page .source-art[data-device="reda"] > .v336-solar-led[data-on="0"]::before {
+    width:calc(var(--pic-w) * .32); height:calc(var(--pic-h) * .49);
+    backdrop-filter:grayscale(1) brightness(.46);
+    -webkit-backdrop-filter:grayscale(1) brightness(.46);
+    mask-image:radial-gradient(ellipse,#000 52%,transparent 76%);
+    -webkit-mask-image:radial-gradient(ellipse,#000 52%,transparent 76%);
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device] > .v336-solar-led::after {
+    width:clamp(4px,calc(var(--pic-w) * .075),14px);
+    aspect-ratio:1; box-sizing:border-box;
+    background:#69737a; border:1px solid #96a0a5;
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device] > .v336-solar-led[data-fresh="1"][data-on="0"]::after {
+    background:#19222a; border-color:#4b5459;
+  }
+  body[data-tab="1"] #view > .solar-page .source-art[data-device] > .v336-solar-led[data-on="1"]::after {
+    background:#aaffb0; border-color:#49ff67; box-shadow:0 0 5px 2px #39ff56;
+  }
+}
+}
