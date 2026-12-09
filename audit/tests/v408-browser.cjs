@@ -230,7 +230,7 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
     assert(newYear.restored>0,'prior observations are displayed only as frozen wire overlays');
     await p.evaluate(()=>{advance(16*60000);refresh()});
     const expired=await readRestore();
-    assert.equal(expired.restored,0);assert.equal(expired.moving,0);
+    assert(expired.restored>0,'saved arrows have no arbitrary 15-minute timeout');assert.equal(expired.moving,0);
     const trim=await p.evaluate(()=>{
       connect('fixture-read');const x=fake.at(-1);x.emit('connect');
       const msg=(topic,value)=>x.emit('message','camper2/'+topic,value,{retain:false,properties:{userProperties:{timestamp:String(Date.now()/1000)}}});

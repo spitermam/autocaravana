@@ -14,7 +14,7 @@ test('MQTT: el timestamp fraccional no cruza la medianoche',()=>{
 });
 test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
  const js=s.match(/let hiddenAt=0,lastResume=0;[\s\S]+?window\.addEventListener\('online',resumeMQTT\);/)[0];
- const r=new Function(`const ev={}, Date={now:()=>now},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f};let now=10000,ready=true,live={},pending=null,lateTruma=null,n=0,m=0;const ctl={connected:true},client={connected:true},readSession={},controlSession={},connect=()=>n++,startControl=()=>{m++;ready=true},refresh=()=>{};
+ const r=new Function(`const ev={}, Date={now:()=>now},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f};let now=10000,stamp={},ready=true,live={},pending=null,lateTruma=null,n=0,m=0;const ctl={connected:true},client={connected:true},readSession={},controlSession={},connect=()=>n++,startControl=()=>{m++;ready=true},refresh=()=>{};
    ${js}
    ev.pageshow();now+=100;document.hidden=true;ev.visibilitychange();now+=100;document.hidden=false;ev.visibilitychange();now+=100;ev.pageshow();ev.online();return [ready,n,m,hiddenAt];`)();
  assert.deepEqual(r,[true,1,1,0]);
