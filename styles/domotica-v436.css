@@ -1,0 +1,192 @@
+/* V4.36: landscape desktop Domótica only. Shared GOLD PREMIUM frame is unchanged. */
+@layer v436DomLandscape {
+@media (min-width:700px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  body[data-tab="5"] #view > .gp47 {
+    --dom-gap:clamp(5px,.9dvh,10px);
+    --dom-edge:clamp(7px,1.15dvh,13px);
+    --dom-caption:2.6rem;
+    --dom-button:clamp(44px,6dvh,54px);
+    --dom-button-width:clamp(126px,19vw,240px);
+    padding:var(--dom-edge)!important;
+  }
+  body[data-tab="5"] #view .gp47 > small {
+    min-block-size:2em!important;
+    align-content:center!important; justify-content:center!important;
+  }
+  body[data-tab="5"] #view .gp47-art {
+    display:grid!important;
+    grid-template-columns:minmax(0,1.05fr) repeat(3,minmax(0,.57fr)) minmax(0,1.05fr)!important;
+    grid-template-rows:auto minmax(92px,1fr) repeat(2,clamp(47px,9.3dvh,82px)) calc(var(--dom-button) + 2 * var(--dom-edge))!important;
+    gap:var(--dom-gap)!important;
+    max-width:none!important; justify-self:stretch!important;
+    isolation:isolate;
+  }
+  body[data-tab="5"] #view .gp47-art > .dom83label,
+  body[data-tab="5"] #view .gp47-art::before {
+    display:grid!important; place-items:center!important;
+    position:static!important; inset:auto!important; margin:0!important;
+    width:auto!important; height:auto!important; transform:none!important;
+    padding:3px 2px!important; background:none!important; border:0!important; box-shadow:none!important;
+    color:#ffdb83!important; text-align:center!important;
+    font:850 clamp(12px,1.5vw,23px)/1.15 system-ui,sans-serif!important;
+    letter-spacing:.045em!important; text-shadow:0 1px 5px #9b681c!important;
+  }
+  body[data-tab="5"] #view .gp47-art > .dom83lights {grid-area:1 / 1!important}
+  body[data-tab="5"] #view .gp47-art > .dom83garage {grid-area:1 / 5!important}
+  body[data-tab="5"] #view .gp47-art::before {content:"CONTADOR TUYA"!important;grid-area:1 / 2 / 2 / 5!important}
+
+  body[data-tab="5"] #view .gp47-art > button:is(.ew6,.meter49-state,.garage53) {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) var(--dom-button)!important;
+    align-items:center!important; justify-items:center!important;
+    gap:var(--dom-gap)!important; padding:var(--dom-edge)!important; z-index:0!important;
+    border:1px solid #ffd586!important;
+    box-shadow:inset 0 0 0 2px #081522,inset 0 0 0 3px #c9974c,0 2px 6px #0008!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6] {
+    /* Both lights use the same height, split into equal halves. */
+    grid-column:1!important; grid-row:2 / 6!important;
+    height:calc((100% - var(--dom-gap)) / 2)!important;
+    container-type:size!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="0"] {align-self:start!important}
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-ew6="1"] {align-self:end!important}
+  body[data-tab="5"] #view .gp47-art > button.ew6[data-state="on"] {
+    box-shadow:inset 0 0 0 2px #081522,inset 0 0 0 3px #c9974c,inset 0 0 17px #3ac18436!important;
+  }
+  /* The mask follows the original 196×133 lamp silhouette and hides only its backdrop. */
+  body[data-tab="5"] #view .gp47-art > button.ew6::before {
+    --lamp-outline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 196 133'%3E%3Cpath d='M5 57 C7 32 48 13 99 13 C148 13 184 29 194 51 C197 58 196 81 192 88 C182 111 148 124 102 125 C53 126 16 111 7 91 C4 83 4 67 5 57Z'/%3E%3C/svg%3E");
+    width:min(100%,245px,calc((100cqh - var(--dom-button) - var(--dom-gap)) * 196 / 133))!important;
+    height:auto!important; aspect-ratio:196 / 133!important; min-height:0!important; max-height:none!important;
+    mask:var(--lamp-outline) center / 100% 100% no-repeat!important;
+    -webkit-mask:var(--lamp-outline) center / 100% 100% no-repeat!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v156-action {
+    grid-area:2 / 1!important; width:var(--dom-button-width)!important; max-width:100%!important;
+    height:var(--dom-button)!important; min-height:44px!important;
+    border:2px solid #ffe6a0!important; border-radius:16px!important;
+    background:linear-gradient(165deg,#fff6c2,#efbd48 45%,#ad7015 52%,#f8d77a)!important;
+    box-shadow:inset 0 1px 3px #fff,0 4px 8px #0009!important;
+    color:#171006!important; font-weight:900!important;
+  }
+  body[data-tab="5"] #view .gp47-art button.ew6[data-state="on"]:not(:disabled) .v156-action {
+    background:linear-gradient(160deg,#b7f5cb,#218b4c 48%,#09532c 52%,#168345)!important;
+    border-color:#a6f8b5!important; color:#f0fff2!important; text-shadow:0 1px #073d20!important;
+    box-shadow:inset 0 1px 3px #d5ffe0,0 0 9px #35d87966!important;
+  }
+  body[data-tab="5"] #view .gp47-art button:disabled .v156-action {
+    background:linear-gradient(165deg,#54452c,#322819 48%,#241d13 53%,#463520)!important;
+    border-color:#9c7945!important; color:#f4dfb4!important; opacity:1!important;
+    box-shadow:inset 0 1px 2px #e7c98066,0 3px 6px #0007!important;
+  }
+  body[data-tab="5"] #view .gp47-art button:focus-visible .v156-action {
+    outline:2px solid #88cfff!important; outline-offset:2px!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.meter49-state {
+    grid-area:2 / 2 / 6 / 5!important;
+    grid-template-rows:minmax(0,1fr) var(--dom-button)!important;
+    background:radial-gradient(ellipse at 50% 0,#173954,#071322 80%)!important;
+  }
+  /* The relay status dot reflects only the confirmed state, not the action text. */
+  body[data-tab="5"] #view .gp47-art .meter49-state:is([data-status="on"],[data-status="off"]) .v156-action::before {
+    content:""!important; display:block!important; position:static!important;
+    box-sizing:border-box!important; flex:0 0 11px!important;
+    width:11px!important; height:11px!important; border:1px solid #3b4148!important;
+    margin-right:6px!important; border-radius:50%!important;
+    background:#777f87!important; box-shadow:inset 0 1px 2px #dce1e5a0!important;
+  }
+  body[data-tab="5"] #view .gp47-art .meter49-state[data-status="on"] .v156-action::before {
+    border-color:#146b28!important; background:#4dff5e!important;
+    box-shadow:inset 0 1px 2px #e6ffe5,0 0 7px 2px #3cef4188!important;
+  }
+  body[data-tab="5"] #view .gp47-art .v152meter {
+    align-self:start!important;
+    width:min(82.5%,clamp(170px,calc(80dvh - 222.5px),450px))!important;
+    background-size:contain!important;
+    clip-path:polygon(3.5% 41%,15% 41%,15% 30%,17% 30%,17% 17%,22% 5%,83% 5%,89% 18%,89% 41%,100% 41%,100% 71%,89% 71%,89% 100%,17% 100%,17% 71%,3.5% 71%)!important;
+  }
+  @supports (grid-template-rows:subgrid) {
+    body[data-tab="5"] #view .gp47-art > button.meter49-state {grid-template-rows:subgrid!important}
+    body[data-tab="5"] #view .gp47-art > button.meter49-state .v156-action {grid-row:4!important;align-self:end!important}
+    body[data-tab="5"] #view .gp47-art .v152meter {align-self:center!important}
+  }
+  body[data-tab="5"] #view .gp47-art .v152meter .v156-screen {background:#031322!important}
+  body[data-tab="5"] #view .gp47-art .meter49-state:not([data-status="on"]) .v152meter {
+    filter:grayscale(1)!important;
+  }
+  body[data-tab="5"] #view .gp47-art .meter49-state:not([data-status="on"]) .v152meter::after {
+    content:""!important; position:absolute!important;
+    left:83%!important; top:54%!important; width:7%!important; height:13%!important;
+    border-radius:50%!important; background:#3a424c!important; box-shadow:none!important;
+  }
+
+  body[data-tab="5"] #view .gp47-art > .gp47-value {
+    display:flex!important; flex-direction:column!important; justify-content:center!important; align-items:center!important;
+    gap:3px!important; position:static!important; inset:auto!important;
+    z-index:2!important; align-self:stretch!important; justify-self:stretch!important;
+    box-sizing:border-box!important; width:auto!important; height:auto!important;
+    min-width:0!important; max-width:none!important; margin:0 2px!important;
+    padding:3px 1px!important; transform:none!important; white-space:normal!important; text-align:center!important;
+    color:#fff0c1!important; background:linear-gradient(155deg,#173550,#091827)!important;
+    font:800 clamp(12px,1.75vw,28px)/1.08 system-ui,sans-serif!important;
+    font-variant-numeric:tabular-nums!important;
+    border:1px solid #aa8550!important; border-radius:8px!important;
+    box-shadow:inset 0 0 0 1px #86653755!important; text-shadow:none!important;
+  }
+  body[data-tab="5"] #view .gp47-art > .gp47-value::before {
+    display:block!important; position:static!important;
+    color:#ebc572!important; font:800 clamp(9.5px,1.24vw,18px)/1.1 system-ui,sans-serif!important;
+  }
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(1 of .gp47-value) {grid-area:3 / 2!important;margin-inline-start:var(--dom-edge)!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(2 of .gp47-value) {grid-area:3 / 3!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(3 of .gp47-value) {grid-area:3 / 4!important;margin-inline-end:var(--dom-edge)!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(4 of .gp47-value) {grid-area:4 / 2!important;margin-inline-start:var(--dom-edge)!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(5 of .gp47-value) {grid-area:4 / 3!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(6 of .gp47-value) {grid-area:4 / 4!important;margin-inline-end:var(--dom-edge)!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(1 of .gp47-value)::before {content:"TENSIÓN"!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(2 of .gp47-value)::before {content:"INTENSIDAD"!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(3 of .gp47-value)::before {content:"POTENCIA"!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(4 of .gp47-value)::before {content:"CONSUMO"!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(5 of .gp47-value)::before {content:"FRECUENCIA"!important}
+  body[data-tab="5"] #view .gp47-art > .gp47-value:nth-child(6 of .gp47-value)::before {content:"TEMPERATURA"!important}
+
+  body[data-tab="5"] #view .gp47-art > button.garage53 {
+    grid-area:2 / 5 / 6 / 6!important;
+    grid-template-rows:minmax(0,1fr) auto minmax(var(--dom-caption),1fr) var(--dom-button)!important;
+    row-gap:clamp(3px,.55dvh,6px)!important;
+    container-type:size!important;
+    background:radial-gradient(ellipse at 50% 45%,#1e3a51,#071322 77%)!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.garage53 .v164garage {display:none!important}
+  body[data-tab="5"] #view .gp47-art > button.garage53::before {
+    content:""!important; display:block!important; grid-area:2 / 1!important;
+    position:static!important; inset:auto!important;
+    width:min(calc(100% + 2 * var(--dom-edge) - 4px),max(0px,calc((100cqh - var(--dom-button) - var(--dom-caption) - 3 * var(--dom-gap)) * 435 / 278)))!important;
+    height:auto!important; aspect-ratio:435 / 278!important; margin:0!important;
+    background:url("../garage.webp") center / contain no-repeat!important;
+    opacity:1!important; filter:none!important; clip-path:none!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important;
+    /* Feather only the seam; retain the full original image and its side details. */
+    mask-image:linear-gradient(to right,#0003,#000 6px calc(100% - 6px),#0003),
+               linear-gradient(to bottom,#0003,#000 6px calc(100% - 6px),#0003)!important;
+    mask-composite:intersect!important;
+    transform:none!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.garage53::after {
+    content:"Ilustración · posición desconocida"!important; display:block!important;
+    grid-area:3 / 1!important; align-self:start!important; justify-self:center!important;
+    position:static!important; inset:auto!important; width:auto!important; height:auto!important;
+    margin:0!important; padding:2px!important; transform:none!important; pointer-events:none!important;
+    background:none!important; border:0!important; box-shadow:none!important;
+    color:#eaddbc!important; text-align:center!important;
+    font:600 clamp(11px,1.05vw,15px)/1.18 system-ui,sans-serif!important;
+  }
+  body[data-tab="5"] #view .gp47-art > button.garage53 .v156-action {grid-row:4!important}
+  body[data-tab="5"] #view .gp47-art > .dom83note {display:none!important}
+  body[data-tab="5"] #nav > button.active {
+    background:radial-gradient(ellipse at 50% 100%,#22b8ff,#075cc0 48%,#071c45 92%)!important;
+    box-shadow:inset 0 0 0 1px #92deff,inset 0 0 11px #139cffb0,0 0 11px #159bffbc!important;
+  }
+}
+}

@@ -1,7 +1,7 @@
-const C='camper-v435-20261209';
+const C='camper-v436-20261209';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
-const desktopDomStyles=new URL('./styles/domotica-v435.css',self.location).href;
+const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
