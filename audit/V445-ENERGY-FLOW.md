@@ -9,6 +9,8 @@ Base: V4.44, `4e94254cd9371b524a64735afae09be88d762cfd`. No publicar ni incorpor
 - Una animación SVG nativa por tramo activo, sin bucle JS por fotograma, observadores ni temporizadores nuevos en la aplicación. Se reutilizan las validaciones temporales y la cadencia existente de refresco. Con preferencia de movimiento reducido el pulso queda estático.
 - Sin cambios en comunicación, validación temporal, almacenamiento, históricos, seguridad, credenciales, firmware, gráficos ni worker de servicio. Si más adelante se aprueba el despliegue, gestionar el cambio de caché en ese paso y verificar GitHub Pages.
 
+- El grosor luminoso se adapta al formato y permanece dentro del grosor del cable existente. En móvil vertical se refuerza el trazo; en los tramos más finos se conserva su escala para evitar que la luz sobresalga. No cambia la cadencia ni la geometría.
+
 ## Demostración
 Generar un HTML autocontenido con `python audit/make-energy-demo-v445.py /tmp/V4.45-ENERGY-FLOW.html`. Abrir en un navegador y usar el selector «Demo» en la esquina superior derecha. Solo Inicio y Solar están habilitados. La política del HTML bloquea conexiones y workers; los datos y el almacenamiento de la demostración son simulados y efímeros. No pide ni lee credenciales reales.
 

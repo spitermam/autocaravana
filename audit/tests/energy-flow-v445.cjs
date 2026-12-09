@@ -50,6 +50,23 @@ function geometry(p,tab){
   return [...document.querySelectorAll(sel)].map(e=>[...['x','y','width','height'].map(k=>e.getBoundingClientRect()[k]),e.getAttribute('src')]);
  },tab);
 }
+async function pulseWidths(p,name,tab){
+ const widths=await p.evaluate(()=>[...document.querySelectorAll('#view .ef445-pulse')].map(e=>{
+  for(let n=e;n instanceof Element;n=n.parentElement){
+   const style=getComputedStyle(n);
+   if(style.display==='none'||style.visibility==='hidden')return null;
+  }
+  const drop=e.closest('.ef445-drop'),ps=getComputedStyle(e),bs=getComputedStyle(e.previousElementSibling);
+  const base=drop?getComputedStyle(drop,'::before').width:bs.strokeWidth;
+  return {light:parseFloat(ps.strokeWidth),base:parseFloat(base),lightScale:ps.vectorEffect,
+    wireScale:bs.vectorEffect,short:e.hasAttribute('data-short')};
+ }).filter(Boolean));
+ assert(widths.length>0,name+' visible pulses for width test');
+ assert(widths.every(x=>x.light>0&&x.light<=x.base+.005&&x.lightScale===x.wireScale),name+' light remains inside the cable: '+JSON.stringify(widths));
+ const wanted=tab===1?(name.startsWith('iPhone')?2.6:2.4):
+  ({'Windows H':3,'Windows V':3,'iPhone V':3.2,'iPhone H':2.4,'iPad V':1.55,'iPad H':2.85})[name];
+ assert(widths.some(x=>x.short===(tab===1)&&Math.abs(x.light-wanted)<.02),name+' adaptive width '+wanted);
+}
 async function motion(p,one){
  await p.bringToFront();
  const result=await one.evaluate(async el=>{
@@ -86,6 +103,7 @@ async function motion(p,one){
    }
    assert.equal(await p.locator('#view .g57brightarrow,#view .pvChevrons').count(),0);
    assert(await visiblePulse(p,'green').count()>0,name+' green '+tab);
+   await pulseWidths(p,name,tab);
    await motion(p,visiblePulse(p,'green').first());
    if(tab===1){
     assert.equal(await visiblePulse(p,'green').count(),3);
@@ -99,11 +117,13 @@ async function motion(p,one){
   }
   await state(p,'ip22',0);
   assert(await visiblePulse(p,'blue').count()>=2);
+  await pulseWidths(p,name,0);
   assert.equal(await visiblePulse(p,'orange').count(),0);
   await state(p,'discharge',0);
   assert.equal(await p.evaluate(()=>document.querySelector('#spity-discharge-wire').nextElementSibling.dataset.tone),'orange');
   assert.equal(await p.evaluate(()=>document.querySelector('#spity-charge-wire').nextElementSibling.classList.contains('ef445-pulse')),false);
   assert((await visiblePulse(p,'orange').count())>=1);
+  await pulseWidths(p,name,0);
   // Pulse and casing always share the very same fitted path, including after a change of state.
   assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d')&&e.getAttribute('d')===e.nextElementSibling.querySelector('path').getAttribute('d'))));
   for(const tab of [0,1]){
