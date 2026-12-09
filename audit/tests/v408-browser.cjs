@@ -137,6 +137,7 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
       const pre=totals(), old=Date.now();
       advance(25000);
       receive(acc,'HOY:1128Wh | MES:4,09kWh | AÑO:10,42kWh',old);
+      receive(acc,'HOY:1128Wh | MES:4,09kWh | AÑO:10,42kWh'); // republished with a new broker timestamp
       const midnight=totals();
       receive(acc,'HOY:670 Wh | MES:4,76 kWh | AÑO:11,09 kWh',null);
       receive(source50,'45 W | 670 Wh',null);
