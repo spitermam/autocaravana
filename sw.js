@@ -1,11 +1,11 @@
-const C='camper-v443-20261209';
+const C='camper-v444-20261209';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
 const desktopSolarLed=new URL('./styles/solar-led-v438.css',self.location).href;
 const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).href;
-const airModule=new URL('./aire-gold.js?v=441',self.location).href;
+const airModule=new URL('./aire-gold.js?v=444',self.location).href;
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
