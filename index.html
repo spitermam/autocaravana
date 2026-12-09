@@ -1428,12 +1428,73 @@ function stopControl(){spityHistoryResetTransport('control');controlSession=null
 const controlKey='camper-control-token';
 function savedControl(){try{return localStorage.getItem(controlKey)||''}catch{return ''}}
 let controlRememberGeneration=0;
+// A small future offset is valid only for the two unsolicited gate states.
+// Gate observations never enter the strict order-confirmation path.
+const controlGateSlackMs=125,controlStateTTL=65000,controlGateSamples=new WeakMap();
+const isControlGate=(name,value)=>name==='conexion'?(value==='ONLINE'||value==='OFFLINE'):name==='m5stack'&&(value==='ON'||value==='OFF');
+const isControlGateOff=(name,value)=>name==='conexion'?value==='OFFLINE':name==='m5stack'&&value==='OFF';
+const controlSampleFresh=(t,now)=>t&&stampInRange(t.at,now)&&now-t.at<controlStateTTL;
 function forgetControl(){controlRememberGeneration++;try{localStorage.removeItem(controlKey)}catch{}}
-function startControl(token,remember){if(token===undefined){const input=document.getElementById('controlToken');remember=document.getElementById('rememberControl').checked;token=input.value.trim()||savedControl();input.value='';}token=(token||'').trim();if(!remember&&arguments.length===0)forgetControl();if(!token)return;if(document.hidden||!window.mqtt){controlSession={token,remember};return}const rememberGeneration=controlRememberGeneration;stopControl();controlSession={token,remember};ctlStatus='CONECTANDO CONTROL';let x=mqtt.connect('wss://mqtt.flespi.io:443',{username:token,password:'',clientId:spityClientId('control'),clean:true,reconnectPeriod:5000,resubscribe:false,connectTimeout:15000,queueQoSZero:false,protocolVersion:5});ctl=x;let subscribedSince=0,controlCloseReason=null;x.on('disconnect',p=>{if(ctl===x)controlCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(ctl!==x)return;controlCloseReason=null;subscribedSince=Date.now();x.subscribe('truma/estado/#',{qos:0},(e,g)=>{if(ctl!==x||!x.connected)return;ready=!e&&!!g?.length&&g[0].qos<128;ctlStatus=ready?'CONTROL CONECTADO':'ERROR SUSCRIPCIÓN CONTROL';if(ready)notice='';if(ready&&remember&&rememberGeneration===controlRememberGeneration){try{localStorage.setItem(controlKey,token)}catch{ctlStatus+=' · NO SE PUDO GUARDAR TOKEN'}}refresh()})});x.on('message',(k,v,p)=>{if(ctl!==x||!k.startsWith('truma/estado/'))return;let name=k.slice('truma/estado/'.length);if(p.retain){if(name==='m5stack')trumaRetained=v.toString().trim().toUpperCase();refresh();return;}const now=Date.now(),dated=packetTimestamp(p,now);if(dated===null&&hasPacketTimestamp(p))return;const at=dated??now;if(at<Math.max(subscribedSince,live[name]?.at||0,snapshot[k]?.at||0)||now-at>=65000)return;if(cacheTopics.has(k)&&!validReading(k,v.toString(),snapshot[k]?.value))return;if(name==='m5stack')trumaRetained=undefined;live[name]={value:v.toString(),at,dated};saveReading(k,live[name].value,at,true);scheduleMQTTPaint();if(pending&&name===pending.key&&at>=pending.sentAt&&live[name].value===pending.value){pending=null;lateTruma=null;notice='Estado confirmado por Truma';refresh()}else if(!pending&&lateTruma&&name===lateTruma.key&&at>=lateTruma.sentAt&&live[name].value===lateTruma.value){lateTruma=null;notice='Estado recibido por Truma';refresh()}});x.on('reconnect',()=>{if(ctl===x){ready=false;ctlStatus='RECONECTANDO CONTROL';refresh()}});x.on('close',()=>{if(ctl!==x)return;spityHistoryTransportClose('control',controlCloseReason);controlCloseReason=null;ready=false;pending=null;lateTruma=null;live={};trumaRetained=undefined;solarPending=null;solarNotice='Conexión de control perdida';ctlStatus='CONTROL DESCONECTADO';notice='Conexión perdida: verifica el estado';refresh()});x.on('error',()=>{if(ctl===x){ready=false;ctlStatus='ERROR CONTROL';refresh()}});refresh()}
-const actual=k=>ready&&ctl?.connected&&live[k]&&Date.now()-live[k].at<65000?live[k].value:undefined;
+function startControl(token,remember){if(token===undefined){const input=document.getElementById('controlToken');remember=document.getElementById('rememberControl').checked;token=input.value.trim()||savedControl();input.value='';}token=(token||'').trim();if(!remember&&arguments.length===0)forgetControl();if(!token)return;if(document.hidden||!window.mqtt){controlSession={token,remember};return}const rememberGeneration=controlRememberGeneration;stopControl();controlSession={token,remember};ctlStatus='CONECTANDO CONTROL';let x=mqtt.connect('wss://mqtt.flespi.io:443',{username:token,password:'',clientId:spityClientId('control'),clean:true,reconnectPeriod:5000,resubscribe:false,connectTimeout:15000,queueQoSZero:false,protocolVersion:5});ctl=x;let subscribedSince=0,controlCloseReason=null,gate=Object.create(null),gateFrameTimer=null;
+controlGateSamples.set(x,gate);
+function clearControlGate(){
+ if(gateFrameTimer!==null){clearTimeout(gateFrameTimer);gateFrameTimer=null}
+ gate=Object.create(null);controlGateSamples.set(x,gate);
+}
+function repaintWhenGateMatures(){
+ if(gateFrameTimer!==null)clearTimeout(gateFrameTimer);
+ const now=Date.now(),next=Math.min(...Object.values(gate).map(q=>q.at).filter(at=>at>now&&at-now<=controlGateSlackMs));
+ gateFrameTimer=Number.isFinite(next)?setTimeout(()=>{
+   gateFrameTimer=null;
+   if(ctl!==x||!x.connected||!ready||document.hidden)return;
+   scheduleMQTTPaint();repaintWhenGateMatures();
+ },Math.max(1,next-now)):null;
+}
+x.on('disconnect',p=>{if(ctl===x)controlCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(ctl!==x)return;controlCloseReason=null;clearControlGate();subscribedSince=Date.now();x.subscribe('truma/estado/#',{qos:0},(e,g)=>{if(ctl!==x||!x.connected)return;ready=!e&&!!g?.length&&g[0].qos<128;ctlStatus=ready?'CONTROL CONECTADO':'ERROR SUSCRIPCIÓN CONTROL';if(ready)notice='';if(ready&&remember&&rememberGeneration===controlRememberGeneration){try{localStorage.setItem(controlKey,token)}catch{ctlStatus+=' · NO SE PUDO GUARDAR TOKEN'}}refresh()})});x.on('message',(k,v,p)=>{if(ctl!==x||!k.startsWith('truma/estado/'))return;let name=k.slice('truma/estado/'.length);if(p.retain){if(name==='m5stack')trumaRetained=v.toString().trim().toUpperCase();refresh();return;}const now=Date.now(),dated=packetTimestamp(p,now),value=v.toString();
+ const floor=Math.max(subscribedSince,live[name]?.at||0,snapshot[k]?.at||0,gate[name]?.at||0);
+ if(dated===null&&hasPacketTimestamp(p)){
+   if(!ready||!x.connected||document.hidden||!isControlGate(name,value))return;
+   const at=packetTimestamp(p,now,controlGateSlackMs);
+   if(at===null||at<floor||at<=now)return;
+   if(at===floor&&(gate[name]||live[name])&&!isControlGateOff(name,value))return;
+   gate[name]={at,value};
+   if(name==='m5stack')trumaRetained=undefined;
+   // A negative observation inhibits immediately; a positive one waits for its stamp.
+   scheduleMQTTPaint();repaintWhenGateMatures();return;
+ }
+ const at=dated??now;
+ if(at<floor||now-at>=controlStateTTL)return;
+ // A duplicate from the tolerant gate path cannot become an order acknowledgment
+ // merely because the local clock has caught up. A negative flag at that stamp still blocks.
+ if(gate[name]&&at===gate[name].at){
+   if(isControlGateOff(name,value)){gate[name]={at,value};scheduleMQTTPaint()}
+   return;
+ }
+ if(cacheTopics.has(k)&&!validReading(k,value,snapshot[k]?.value))return;
+ delete gate[name];
+ if(name==='m5stack')trumaRetained=undefined;live[name]={value,at,dated};saveReading(k,live[name].value,at,true);scheduleMQTTPaint();if(pending&&name===pending.key&&at>=pending.sentAt&&live[name].value===pending.value){pending=null;lateTruma=null;notice='Estado confirmado por Truma';refresh()}else if(!pending&&lateTruma&&name===lateTruma.key&&at>=lateTruma.sentAt&&live[name].value===lateTruma.value){lateTruma=null;notice='Estado recibido por Truma';refresh()}});x.on('reconnect',()=>{if(ctl===x){ready=false;clearControlGate();ctlStatus='RECONECTANDO CONTROL';refresh()}});x.on('close',()=>{if(ctl!==x)return;spityHistoryTransportClose('control',controlCloseReason);controlCloseReason=null;ready=false;clearControlGate();pending=null;lateTruma=null;live={};trumaRetained=undefined;solarPending=null;solarNotice='Conexión de control perdida';ctlStatus='CONTROL DESCONECTADO';notice='Conexión perdida: verifica el estado';refresh()});x.on('error',()=>{if(ctl===x){ready=false;clearControlGate();ctlStatus='ERROR CONTROL';refresh()}});refresh()}
+const actual=k=>{
+ if(!ready||!ctl?.connected)return;
+ const now=Date.now(),heartbeat=controlGateSamples.get(ctl)?.[k],strict=live[k];
+ if(heartbeat&&heartbeat.at>=(strict?.at||0)){
+   if(controlSampleFresh(heartbeat,now)){
+     if(k==='m5stack'&&heartbeat.value==='ON'&&(pending?.key==='m5stack'||lateTruma?.key==='m5stack'))return;
+     return heartbeat.value;
+   }
+   if(isControlGateOff(k,heartbeat.value)||heartbeat.at<=now)return;
+ }
+ if(controlSampleFresh(strict,now))return strict.value;
+};
+const actualStrict=k=>{
+ // Use only the normal channel for the “already confirmed” shortcut.
+ if(!ready||!ctl?.connected)return;
+ const now=Date.now(),sample=live[k],heartbeat=controlGateSamples.get(ctl)?.[k];
+ if(heartbeat&&heartbeat.at>=(sample?.at||0))return;
+ return controlSampleFresh(sample,now)?sample.value:undefined;
+};
 const trumaDisplay=k=>actual(k)??t(k);const trumaSaved=()=>{const keys=['temperatura','agua_temperatura','consigna','calefaccion_estado','agua_estado','boost_tiempo','calefaccion','agua','boost'];return keys.some(k=>{const q='truma/estado/'+k;return (snapshot[q]||retainedReadings[q]!==undefined)&&actual(k)===undefined&&!freshRead(q)})};const enabled=k=>ready&&ctl?.connected&&!pending&& (k==='m5stack'||(actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'));
 const allowed=['m5stack','seguridad','calefaccion','agua','boost','consigna','ventilador_confort','ventilador_rapido','agua_eco','agua_hot','agua_comfort'];
-function sendTrumaCommand(k,v){v=String(v);if(!allowed.includes(k)||!enabled(k)){notice=!ready||!ctl?.connected?'Control no conectado':pending?'Orden pendiente de confirmación':'Bloqueado: espera datos nuevos ONLINE y M5Stack ON';refresh();return;}if(k==='consigna'?(!/^\d+$/.test(v)||+v<16||+v>25):!['ON','OFF'].includes(v))return;if(['calefaccion','agua','boost'].includes(k)&&v==='ON'&&actual('seguridad')!=='ON'){notice='Activa primero la seguridad';refresh();return}if(actual(k)===v){notice='Estado ya confirmado';refresh();return;}lateTruma=null;const sentAt=Date.now();pending={key:k,value:v,sentAt,until:sentAt+(k==='m5stack'?90000:12000)};notice='Esperando confirmación…';let order=pending;try{ctl.publish('truma/control/'+k,v,{qos:1,retain:false},(e,ack)=>{if(pending!==order)return;if(e||(ack?.reasonCode??0)>=128){pending=null;notice='Error de envío; verifica el estado';}else notice='MQTT aceptado; esperando confirmación del Truma';refresh()})}catch(e){pending=null;notice='Error de envío; verifica el estado';}refresh()}
+function sendTrumaCommand(k,v){v=String(v);if(!allowed.includes(k)||!enabled(k)){notice=!ready||!ctl?.connected?'Control no conectado':pending?'Orden pendiente de confirmación':'Bloqueado: espera datos nuevos ONLINE y M5Stack ON';refresh();return;}if(k==='consigna'?(!/^\d+$/.test(v)||+v<16||+v>25):!['ON','OFF'].includes(v))return;if(['calefaccion','agua','boost'].includes(k)&&v==='ON'&&actual('seguridad')!=='ON'){notice='Activa primero la seguridad';refresh();return}if(actualStrict(k)===v){notice='Estado ya confirmado';refresh();return;}lateTruma=null;const sentAt=Date.now();pending={key:k,value:v,sentAt,until:sentAt+(k==='m5stack'?90000:12000)};notice='Esperando confirmación…';let order=pending;try{ctl.publish('truma/control/'+k,v,{qos:1,retain:false},(e,ack)=>{if(pending!==order)return;if(e||(ack?.reasonCode??0)>=128){pending=null;notice='Error de envío; verifica el estado';}else notice='MQTT aceptado; esperando confirmación del Truma';refresh()})}catch(e){pending=null;notice='Error de envío; verifica el estado';}refresh()}
 function controlButton(k,v,label=v){let on=actual(k)===v,shown=on||(actual(k)===undefined&&trumaDisplay(k)===v);return `<button data-confirmed="${on? v.toLowerCase():'unknown'}" class="${shown?'selected':''}" ${v==='invalid'||!enabled(k)||on||(['calefaccion','agua','boost'].includes(k)&&v==='ON'&&actual('seguridad')!=='ON')?'disabled':''} onclick="window.sendTrumaCommand('${k}','${v}')">${label}</button>`}
 let waterSamples=[];function waterInfo(){const raw=actual('agua_temperatura'), state=String(actual('agua_estado')??''), on=actual('agua')==='ON', mode=actual('agua_eco')==='ON'?'ECO':actual('agua_hot')==='ON'?'HOT':actual('agua_comfort')==='ON'?'COMFORT':'';const target=mode==='ECO'?40:mode==='HOT'?60:null;const v=raw==null?NaN:Number(String(raw).replace(',','.'));const now=Date.now();if(!on||!Number.isFinite(v)){waterSamples=[];}else{if(waterSamples.length&&waterSamples[0].mode!==mode)waterSamples=[];if(!waterSamples.length||now-waterSamples.at(-1).at>=30000)waterSamples.push({v,at:now,mode});waterSamples=waterSamples.filter(x=>now-x.at<=900000);}const first=waterSamples[0],last=waterSamples.at(-1);const rate=first&&last&&last.at-first.at>=120000?(last.v-first.v)/((last.at-first.at)/60000):0;const pct=on&&target&&Number.isFinite(v)?Math.max(0,Math.min(100,Math.round(v/target*100))):null;const eta=on&&target&&rate>0.05&&v<target?Math.ceil((target-v)/rate):null;return `<div class="water-live-v267"><strong>${esc(on&&target&&Number.isFinite(v)?(v>=target?'🟢 OBJETIVO ALCANZADO':/CALENTANDO/i.test(state)?'🔴 CALENTANDO':'🟡 OBJETIVO PENDIENTE'):(state && !/SIN DATOS/i.test(state))?state:(on?'AGUA ACTIVADA':actual('agua')==='OFF'?'APAGADA':'ESPERANDO DATOS'))}</strong><span>Actual: ${tempVal('agua_temperatura')} · Objetivo: ${target?target+' °C (nominal)':'—'}</span>${pct!==null?`<progress max="100" value="${pct}"></progress><span>${pct}% de la temperatura objetivo (no del tiempo)</span>`:''}<span>Tiempo estimado: ${on&&target&&Number.isFinite(v)&&v>=target?'Objetivo alcanzado':eta!==null?'≈ '+eta+' min':on?'Calculando / sin datos suficientes':'—'}</span></div>`;}
 function switchRow(k,label){return `<div class="row"><b>${label} · ${esc(trumaDisplay(k))}</b><div class="v338-switch">${controlButton(k,'ON')} ${controlButton(k,'OFF')}</div></div>`}
