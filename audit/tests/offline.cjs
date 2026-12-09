@@ -13,9 +13,9 @@ test('MQTT: el timestamp fraccional no cruza la medianoche',()=>{
  assert.equal(fn({properties:{userProperties:{timestamp:String(end/1000+1)}}},end),null);
 });
 test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
- const js=read('let mqttSuspended=false;','if("serviceWorker"');
+ const js=read('let mqttLastForeground=Date.now();','if("serviceWorker"');
  const r=new Function(`const ev={},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f},navigator={onLine:true};
- let stamp={r:1},ready=true,live={},pending={},lateTruma=null,trumaRetained=null,solarState='ON',solarRetained=true,solarPending={},status='',ctlStatus='',readStarts=0,ctlStarts=0,retired=0;
+ const spityConnWindow=15000; let stamp={r:1},ready=true,live={},pending={},lateTruma=null,trumaRetained=null,solarState='ON',solarRetained=true,solarPending={},status='',ctlStatus='',readStarts=0,ctlStarts=0,retired=0;
  const newClient=()=>({connected:true,end:()=>retired++});let ctl=newClient(),client=newClient();
  const readSession={},controlSession={},flushSnapshot=()=>{},refresh=()=>{};
  const connect=()=>{readStarts++;client=newClient()},startControl=()=>{ctlStarts++;ctl=newClient()};
@@ -76,9 +76,9 @@ console.log(tests.length+' grupos superados sin red ni credenciales');
  },async()=>{if(!network)throw Error('offline');return new Response('<html><body>Prueba</body></html>');});
  let result;hooks.install({waitUntil:p=>result=p});await result;
  const asset='https://preview.test/alerts/engine.mjs?v=432';
- const cachedModule=async()=>{hooks.fetch({request:{mode:'cors',url:asset},respondWith:p=>result=p});return result};
+ const cachedModule=async(url=asset)=>{hooks.fetch({request:{mode:'cors',url},respondWith:p=>result=p});return result};
  const navigate=async()=>{hooks.fetch({request:{mode:'navigate',url:'https://preview.test/'},respondWith:p=>result=p});return result};
- network=false;assert.equal((await cachedModule()).status,200);const offline=await navigate();assert.match(await offline.text(),/Copia guardada/);
+ network=false;assert.equal((await cachedModule()).status,200);assert.equal((await cachedModule('https://preview.test/vendor/mqtt-5.10.4.min.js')).status,200);const offline=await navigate();assert.match(await offline.text(),/Copia guardada/);
  network=true;const online=await navigate();assert.doesNotMatch(await online.text(),/Copia guardada/);
  assert.equal(online.status,200);
  console.log('✓ Service worker: navegación en caché y vuelta a respuesta de red (simulado)');

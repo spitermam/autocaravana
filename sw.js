@@ -1,4 +1,4 @@
-const C='camper-v441-20261209';
+const C='camper-v442-20261209';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
@@ -6,10 +6,11 @@ const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
 const desktopSolarLed=new URL('./styles/solar-led-v438.css',self.location).href;
 const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).href;
 const airModule=new URL('./aire-gold.js?v=441',self.location).href;
+const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of [...pages,alertModule,airModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
+ for(const p of [...pages,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -17,7 +18,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
 })()));
 self.addEventListener('fetch',e=>{
- if(e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
+ if(e.request.url===mqttModule||e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
   e.respondWith((async()=>{
    const c=await caches.open(C);
    const asset=await c.match(e.request.url);

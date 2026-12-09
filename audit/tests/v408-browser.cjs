@@ -23,6 +23,7 @@ const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset
       try{return r.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:await fs.readFile(f)})}
       catch{return r.fulfill({status:404})}
     });
+    await c.route('**/vendor/mqtt-5.10.4.min.js',r=>r.fulfill({body:'/* fixture */',contentType:'text/javascript'}));
     await c.addInitScript(()=>{
       let now=Number(sessionStorage.getItem('test-now'))||Date.parse('2026-12-08T22:59:40Z');
       localStorage.setItem('camperTuyaKey','test-only');

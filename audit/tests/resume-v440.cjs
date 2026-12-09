@@ -51,6 +51,7 @@ const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs'
     const file=p.join(root,u.pathname==='/'?'index.html':u.pathname);
     try{return r.fulfill({contentType:mime[p.extname(file)]||'application/octet-stream',body:await fs.readFile(file)})}catch{return r.fulfill({status:404})}
    });
+   await c.route('**/vendor/mqtt-5.10.4.min.js',r=>r.fulfill({body:'/* fixture */',contentType:'text/javascript'}));
    const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(origin+'/');await page.waitForFunction(()=>typeof spityAlertEngine==='function'&&Boolean(document.querySelector('.air-nav')));
    await page.evaluate(()=>{

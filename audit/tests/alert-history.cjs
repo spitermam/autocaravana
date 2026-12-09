@@ -20,6 +20,7 @@ const root=path.resolve(process.argv[2]||'.');
   for(const [w,h] of [[390,844],[844,390],[810,1080],[1080,810],[1080,1440],[1440,900]]){
    const context=await browser.newContext({...w<450||h<450?devices['iPhone 13']:w===810||h===810?devices['iPad (gen 7)']:{},viewport:{width:w,height:h},screen:{width:w,height:h},deviceScaleFactor:1,timezoneId:'Europe/Madrid',serviceWorkers:'block'});
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   await context.route('**/vendor/mqtt-5.10.4.min.js',r=>r.fulfill({body:'/* fixture */',contentType:'text/javascript'}));
    await context.addInitScript(()=>{
     const Real=Date;
     let now=Date.parse('2026-12-08T22:00:00Z')+Number(sessionStorage.getItem('clock')||0);
