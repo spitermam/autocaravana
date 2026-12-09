@@ -3,7 +3,7 @@
 Base: V4.44, `4e94254cd9371b524a64735afae09be88d762cfd`. No publicar ni incorporar a main sin aprobación visual.
 
 ## Alcance
-- Inicio: mismo trazado SVG, ajuste existente a bornes y mismos gráficos. El cable oscuro permanece en reposo, sin lecturas válidas recientes o al suspender la aplicación. Sobre el trazado se dibuja un núcleo claro con halo de color en movimiento, no puntas de flecha.
+- Inicio: mismo trazado SVG, ajuste existente a bornes y mismos gráficos. El cable oscuro permanece en reposo, sin lecturas válidas recientes o al suspender la aplicación. La luz recorre el trazado con una estela de aproximadamente el 40 %, brillo creciente y cabeza corta y redondeada dentro del grosor del pulso. Nace un pulso cada 3 s, cuando el anterior ha recorrido el 88 %.
 - Verde: solar y carga general. Azul: IP22 y carga/consumo atribuibles solo a IP22 cuando los tres canales solares recientes confirman 0 W. Naranja: descarga. La batería conserva ambos recorridos y cambia de recorrido/sentido con el signo de su lectura. REDARC muestra su potencia medida, no un resto inferido por el balance.
 - Solar: un tramo corto entre cada panel y su regulador refleja el valor reciente de ese regulador, sin mover los gráficos ni sus LED.
 - Una animación SVG nativa por tramo activo, sin bucle JS por fotograma, observadores ni temporizadores nuevos en la aplicación. Se reutilizan las validaciones temporales y la cadencia existente de refresco. Con preferencia de movimiento reducido el pulso queda estático.
@@ -13,6 +13,7 @@ Base: V4.44, `4e94254cd9371b524a64735afae09be88d762cfd`. No publicar ni incorpor
 Generar un HTML autocontenido con `python audit/make-energy-demo-v445.py /tmp/V4.45-ENERGY-FLOW.html`. Abrir en un navegador y usar el selector «Demo» en la esquina superior derecha. Solo Inicio y Solar están habilitados. La política del HTML bloquea conexiones y workers; los datos y el almacenamiento de la demostración son simulados y efímeros. No pide ni lee credenciales reales.
 
 ## Comprobaciones
+- El refinamiento visual se verifica con muestras de píxeles: longitud, intensidad creciente, los tres tonos, flujo inverso y superposición de ciclos de 3 segundos.
 - Regresión específica en perfiles iPhone, iPad y ordenador (vertical y horizontal): geometría y gráficos frente a V4.44, pulsos verde/azul/naranja, reposo, lecturas guardadas/caducadas, ocultación, movimiento reducido, orientación y anclaje.
 - Chromium: comparadas además las seis vistas que no cambian en los seis formatos. Pruebas de reloj MQTT, reconexión de lectura, LED, caché y fin de año con MQTT.js y broker local; confirmaciones estrictas de Truma y rollover solar también comprobados. El broker de pruebas no tiene acceso a los equipos.
 - La grabación muestra los cambios de escenario en el HTML interactivo real. Pendiente: aprobación visual y prueba física en los dispositivos de Pedro. No se ha medido consumo o fluidez en equipos físicos.

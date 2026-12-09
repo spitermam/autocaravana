@@ -53,10 +53,11 @@ function geometry(p,tab){
 async function motion(p,one){
  await p.bringToFront();
  const result=await one.evaluate(async el=>{
-  const initial=getComputedStyle(el).strokeDashoffset;
+  const phase=document.querySelector(el.getAttribute('mask').slice(4,-1)+'>g');
+  const initial=getComputedStyle(phase).strokeDashoffset;
   for(let i=0;i<15;i++){
    await new Promise(resolve=>setTimeout(resolve,30));
-   if(getComputedStyle(el).strokeDashoffset!==initial)return true;
+   if(getComputedStyle(phase).strokeDashoffset!==initial)return true;
   }
   return false;
  });
@@ -104,7 +105,7 @@ async function motion(p,one){
   assert.equal(await p.evaluate(()=>document.querySelector('#spity-charge-wire').nextElementSibling.classList.contains('ef445-pulse')),false);
   assert((await visiblePulse(p,'orange').count())>=1);
   // Pulse and casing always share the very same fitted path, including after a change of state.
-  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d'))));
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d')&&e.getAttribute('d')===e.nextElementSibling.querySelector('path').getAttribute('d'))));
   for(const tab of [0,1]){
    await state(p,'idle',tab);
    assert.equal(await visiblePulse(p).count(),0);
@@ -115,21 +116,26 @@ async function motion(p,one){
    await state(p,'solar',tab);
    assert(await visiblePulse(p).count()>0);
    await p.emulateMedia({reducedMotion:'reduce'});
-   assert(await p.evaluate(()=>{
-    refresh();
-    return energyMotion.matches&&!document.querySelector('.ef445-pulse animate')&&
-      [...document.querySelectorAll('.ef445-pulse')].every(e=>{
+   await p.waitForFunction(()=>energyMotion.matches);
+   await p.evaluate(()=>refresh());
+   await p.waitForFunction(()=>!document.querySelector('.ef445-mask animate')&&
+      [...document.querySelectorAll('.ef445-mask > g')].every(e=>{
        const offset=getComputedStyle(e).strokeDashoffset;
-       return !offset||parseFloat(offset)===0;
-      });
-   }),'reduced motion is static');
+       return !offset||parseFloat(offset)===-30;
+      }),null,{timeout:3000});
    await p.emulateMedia({reducedMotion:'no-preference'});
+   await p.waitForFunction(()=>!energyMotion.matches);
   }
   assert.equal(await p.evaluate(()=>{const s=energyPulse('M0 0 H10',-12,'live','orange');return /data-way="reverse"/.test(s)}),true);
+   await p.evaluate(()=>refresh());
+  assert(await p.evaluate(()=> {
+   const phases=[...document.querySelectorAll('.ef445-mask animate')];
+   return phases.length>0&&phases.every(e=>e.getAttribute('dur')==='3s'&&Math.abs(Number(e.getAttribute('to'))-Number(e.getAttribute('from')))===88);
+  }),'next pulse starts in 3 s, before preceding head reaches the terminal');
   const was=p.viewportSize();
   await p.setViewportSize({width:was.height,height:was.width});
   await state(p,'solar',0);await settle(p);
-  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d'))),'fits after rotation');
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d')&&e.getAttribute('d')===e.nextElementSibling.querySelector('path').getAttribute('d'))),'fits after rotation');
   assert.deepEqual(current.errors,[]);
   console.log(name+': Inicio/Solar, geometría V4.44, impulso real, colores, reposo, caducidad, pestaña oculta y movimiento reducido');
   await current.context.close();
