@@ -91,7 +91,7 @@ broker.on('connection',ws=>{
   assert.equal(await p.evaluate(()=>solarMonth().wh),420);
   assert.equal(await p.evaluate(()=>solarYear().wh),420);
   assert.equal(await p.evaluate(()=>spityTrumaInterior().state),'orange');
-  assert.equal(await p.evaluate(()=>document.querySelector('.g57 animateMotion[repeatCount="indefinite"]')!==null),true);
+  assert.equal(await p.evaluate(()=>document.querySelector('.g57 animateMotion[repeatCount="indefinite"], .g57 .ef445-pulse')!==null),true);
   // A cloned timestamp plus the same value does not refresh its reading; an old or excessive-future sample does not overwrite.
   emit(r,'mppt50/resumen','99 W | 230 Wh',init+126);
   emit(r,'mppt50/resumen','97 W | 230 Wh',init-1000);
@@ -110,8 +110,10 @@ broker.on('connection',ws=>{
   // Explicit stale threshold does not increase.
   assert.equal(await p.evaluate(({k,t})=>freshRead(k,t),{k:topic('mppt50/resumen'),t:init+82+120000}),false);
   await p.evaluate(()=>{render(0,false);cycleVisibility(true)});
-  assert.equal(await p.evaluate(()=>document.querySelectorAll('animateMotion[repeatCount="indefinite"]').length),0);
-  assert(await p.evaluate(()=>document.querySelectorAll('[data-flow-saved]').length>0));
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('animateMotion[repeatCount="indefinite"],.ef445-pulse').length),0);
+  assert(await p.evaluate(()=>document.querySelector('#energy-flow-v445')
+   ? document.querySelectorAll('.ef445-base').length>0&&get('camper2/mppt50/resumen')==='23 W | 220 Wh'
+   : document.querySelectorAll('[data-flow-saved]').length>0));
   const n=clients.length;
   await p.evaluate(()=>{cycleVisibility(false);window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('online'));});
   [r,ctl]=await connect();
@@ -141,7 +143,7 @@ broker.on('connection',ws=>{
   assert.equal(await p.evaluate(()=>solarMonth().wh),0);
   assert.equal(await p.evaluate(()=>localStorage.getItem('camper-solar-day:2027-01-02')),before);
   assert.deepEqual(errors,[]);
-  console.log(name+': exact Windows offsets, retained vs live, green, arrows, LED, duplicate, cache/reload, one wake pair and year rollover');
+  console.log(name+': exact Windows offsets, retained vs live, green, flow, LED, duplicate, cache/reload, one wake pair and year rollover');
   await c.close();
  }
  assert.deepEqual(failures,[]);

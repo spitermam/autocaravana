@@ -1,0 +1,138 @@
+/* NODE_PATH=<playwright location> CHROME_PATH=<chromium> node audit/tests/energy-flow-v445.cjs . /path/to/v444 */
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
+const {chromium,webkit,devices}=require('playwright');
+const desktop={viewport:{width:1440,height:900}};
+const profiles=[
+ ['Windows H',desktop],['Windows V',{viewport:{width:900,height:1440}}],
+ ['iPhone V',devices['iPhone 13']],['iPhone H',devices['iPhone 13 landscape']],
+ ['iPad V',devices['iPad Mini']],['iPad H',devices['iPad Mini landscape']]
+];
+const paths=['mppt50/resumen','mppt/resumen','shunt/resumen','cargador/resumen','bateria/corriente','bateria/soc'];
+const scenarios={
+ solar:['128 W | 220 Wh','87 W | 95 Wh','35 W | 66 Wh','Sin 230 V','+12 A | +160 W | CARGA','78 %'],
+ ip22:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Conectado | 140 W','+8 A | +108 W | CARGA','78 %'],
+ discharge:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Sin 230 V','-7 A | -92 W | DESCARGA','78 %'],
+ idle:['0 W | 220 Wh','0 W | 95 Wh','0 W | 66 Wh','Sin 230 V','0 A | 0 W | REPOSO','78 %']
+};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'};
+async function setup(browser,root,profile){
+ const context=await browser.newContext({...profile,serviceWorkers:'block'}),p=await context.newPage(),errors=[];
+ await context.addInitScript(()=>{globalThis.WebSocket=class{constructor(){throw Error('Network disabled for graphics test')}};Object.defineProperty(document,'hidden',{get:()=>window.fixtureHidden===true})});
+ await context.route('**/*',async r=>{
+  const u=new URL(r.request().url());if(u.origin!=='http://energy.test')return r.abort();
+  const file=path.join(root,u.pathname==='/'?'index.html':u.pathname);
+  try{return r.fulfill({contentType:types[path.extname(file)]||'application/octet-stream',body:await fs.readFile(file)})}
+  catch{return r.fulfill({status:404})}
+ });
+ p.on('pageerror',e=>errors.push(String(e)));
+ await p.goto('http://energy.test/');
+ return {p,context,errors};
+}
+const visiblePulse=(p,tone)=>p.locator('#view .ef445-pulse'+(tone?'[data-tone='+tone+']':''));
+async function state(p,what,tab,stale=false,hidden=false){
+ await p.evaluate(({paths,values,tab,stale,hidden})=>{
+  window.fixtureHidden=hidden;
+  status='MQTT CONECTADO';
+  paths.forEach((topic,i)=>{const k='camper2/'+topic;data[k]=values[i];stamp[k]=Date.now()-(stale?121000:0);snapshot[k]={value:values[i],at:stamp[k],observed:true}});
+  if(active!==tab)render(tab,false);else refresh();
+ },{paths,values:scenarios[what],tab,stale,hidden});
+}
+async function settle(p){
+ await p.evaluate(async()=>{
+  await document.fonts.ready;
+  await Promise.all([...document.querySelectorAll('#view img')].map(e=>e.decode().catch(()=>{})));
+ });
+ await p.waitForTimeout(330);
+}
+function geometry(p,tab){
+ return p.evaluate(tab=>{
+  const sel=tab===0?'#spityHeader,#nav,.g57sources,.g57drop,.g57reading,.g57bus,.g57battery,.g57rv,.g57art,.g57bottom,.g57out,.g57wires': '#spityHeader,#nav,.solar-page,.solar-page .device,.source-art,.pv-icon,.source-art>svg:not(.pv-icon),.v336-solar-led';
+  return [...document.querySelectorAll(sel)].map(e=>[...['x','y','width','height'].map(k=>e.getBoundingClientRect()[k]),e.getAttribute('src')]);
+ },tab);
+}
+async function motion(p,one){
+ await p.bringToFront();
+ const result=await one.evaluate(async el=>{
+  const initial=getComputedStyle(el).strokeDashoffset;
+  for(let i=0;i<15;i++){
+   await new Promise(resolve=>setTimeout(resolve,30));
+   if(getComputedStyle(el).strokeDashoffset!==initial)return true;
+  }
+  return false;
+ });
+ assert(result,'pulse moves');
+}
+(async()=>{
+ const engine=process.env.BROWSER_ENGINE==='webkit'?webkit:chromium;
+ const b=await engine.launch(engine===chromium?{executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']}:undefined);
+ try{
+ for(const [name,profile] of profiles){
+  assert(profile,name+' profile missing');
+  const base=await setup(b,path.resolve(process.argv[3]),profile), reference=[];
+  for(const tab of [0,1]){
+   await state(base.p,'solar',tab);await settle(base.p);
+   reference.push(await geometry(base.p,tab));
+  }
+  await base.context.close();
+  const current=await setup(b,path.resolve(process.argv[2]||'.'),profile),{p}=current;
+  for(const tab of [0,1]){
+   await state(p,'solar',tab);await settle(p);
+   const a=await geometry(p,tab),v=reference[tab];
+   assert.equal(a.length,v.length);
+   for(let i=0;i<a.length;i++){
+    assert(a[i].slice(0,4).every((x,j)=>Math.abs(x-v[i][j])<.6),name+' geometry '+tab+' #'+i+JSON.stringify([a[i],v[i]]));
+    assert.equal(a[i][4],v[i][4],name+' original graphic');
+   }
+   assert.equal(await p.locator('#view .g57brightarrow,#view .pvChevrons').count(),0);
+   assert(await visiblePulse(p,'green').count()>0,name+' green '+tab);
+   await motion(p,visiblePulse(p,'green').first());
+   if(tab===1){
+    assert.equal(await visiblePulse(p,'green').count(),3);
+    assert(await p.evaluate(()=>[...document.querySelectorAll('.ef445-solar-link')].every(e=>{
+     const src=e.parentElement, a=src.querySelector('.pv-icon').getBoundingClientRect();
+     const b=src.querySelector(':scope > svg:not(.pv-icon)').getBoundingClientRect();
+     const r=e.querySelector('svg').getBoundingClientRect();
+     return Math.abs((r.left+r.right-a.right-b.left)/2)<1 && Math.abs((r.top+r.bottom-a.top-a.bottom)/2)<1;
+    })),name+' solar cable is attached between the two icons');
+   }
+  }
+  await state(p,'ip22',0);
+  assert(await visiblePulse(p,'blue').count()>=2);
+  assert.equal(await visiblePulse(p,'orange').count(),0);
+  await state(p,'discharge',0);
+  assert.equal(await p.evaluate(()=>document.querySelector('#spity-discharge-wire').nextElementSibling.dataset.tone),'orange');
+  assert.equal(await p.evaluate(()=>document.querySelector('#spity-charge-wire').nextElementSibling.classList.contains('ef445-pulse')),false);
+  assert((await visiblePulse(p,'orange').count())>=1);
+  // Pulse and casing always share the very same fitted path, including after a change of state.
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d'))));
+  for(const tab of [0,1]){
+   await state(p,'idle',tab);
+   assert.equal(await visiblePulse(p).count(),0);
+   await state(p,'solar',tab,true);
+   assert.equal(await visiblePulse(p).count(),0);
+   await state(p,'solar',tab,false,true);
+   assert.equal(await visiblePulse(p).count(),0);
+   await state(p,'solar',tab);
+   assert(await visiblePulse(p).count()>0);
+   await p.emulateMedia({reducedMotion:'reduce'});
+   assert(await p.evaluate(()=>{
+    refresh();
+    return energyMotion.matches&&!document.querySelector('.ef445-pulse animate')&&
+      [...document.querySelectorAll('.ef445-pulse')].every(e=>{
+       const offset=getComputedStyle(e).strokeDashoffset;
+       return !offset||parseFloat(offset)===0;
+      });
+   }),'reduced motion is static');
+   await p.emulateMedia({reducedMotion:'no-preference'});
+  }
+  assert.equal(await p.evaluate(()=>{const s=energyPulse('M0 0 H10',-12,'live','orange');return /data-way="reverse"/.test(s)}),true);
+  const was=p.viewportSize();
+  await p.setViewportSize({width:was.height,height:was.width});
+  await state(p,'solar',0);await settle(p);
+  assert(await p.evaluate(()=>[...document.querySelectorAll('.g57 .ef445-pulse')].every(e=>e.getAttribute('d')===e.previousElementSibling.getAttribute('d'))),'fits after rotation');
+  assert.deepEqual(current.errors,[]);
+  console.log(name+': Inicio/Solar, geometría V4.44, impulso real, colores, reposo, caducidad, pestaña oculta y movimiento reducido');
+  await current.context.close();
+ }
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
