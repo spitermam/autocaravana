@@ -38,7 +38,7 @@ const service=http.createServer(async(req,res)=>{
   catch{res.writeHead(404).end();}
 });
 const broker=new WebSocketServer({server:service,path:'/mqtt'});
-let rejectControl=false;
+let rejectControl=false,pendingAuthAck=null;
 broker.on('connection',ws=>{
   const c={ws,subs:[],connected:false,token:'',id:''};
   const parser=mqttPacket.parser({protocolVersion:5});
@@ -59,7 +59,16 @@ broker.on('connection',ws=>{
       const accepted=!(rejectControl&&c.token===fixtureControl);
       send(c,{cmd:'suback',messageId:p.messageId,granted:records.map(()=>accepted?0:135)});
     }else if(p.cmd==='pingreq')send(c,{cmd:'pingresp'});
-    else if(p.cmd==='publish')published.push(p.topic);
+    else if(p.cmd==='publish'){
+      const value=p.payload.toString();
+      published.push([p.topic,value]);
+      if(p.topic!=='truma/control/aire'||value!=='AUTH')throw Error('never send an equipment command in these tests');
+      if(c.ws.readyState===1){
+        publish(c,'truma/aire/resultado','AUTH:ACEPTADO',{retain:true}); // ignored
+        publish(c,'truma/aire/resultado','AUTH:ACEPTADO',{at:Date.now()-20000}); // accepted only after broker ACK
+        pendingAuthAck=()=>{if(c.ws.readyState===1)send(c,{cmd:'puback',messageId:p.messageId,reasonCode:0})};
+      }
+    }
   }));
   ws.on('close',()=>c.connected=false);
 });
@@ -82,6 +91,7 @@ broker.on('connection',ws=>{
       external.push(url);return r.abort();
     });
     await context.addInitScript(({runtime,redirect,readToken,controlToken})=>{
+      Object.defineProperty(document,'hidden',{get:()=>window.testPageHidden===true});
       const Native=window.WebSocket;
       window.testSockets=[];
       window.WebSocket=class extends Native{
@@ -178,10 +188,40 @@ broker.on('connection',ws=>{
       rejectControl=false;
     }
     const log=await history();
-    assert.deepEqual(log.map(e=>e.type),['offline','online','offline','online']);
+    assert.deepEqual(log.filter(e=>e.channel==='read').map(e=>e.type),['offline','online','offline','online']);
+    assert.deepEqual(log.filter(e=>e.channel==='control').map(e=>e.type),['offline','online']);
     assert(log.filter(e=>e.type==='online').every(e=>e.duration>=4000));
-    assert.deepEqual(published,[],'no commands issued');
+    assert.deepEqual(published,[],'no automatic publish');
     assert.equal(await p.evaluate(()=>testSockets.length),6);
+    // Three roles/devices can coexist with the same test tokens and independent IDs.
+    const extra=[];
+    for(const viewport of [{width:800,height:1100},{width:1440,height:900}]){
+      const other=await context.newPage();await other.setViewportSize(viewport);
+      other.on('pageerror',e=>errors.push(String(e)));
+      await other.goto(origin+'/',{waitUntil:'load'});extra.push(other);
+    }
+    await waitFor(()=>clients.filter(c=>c.connected).length===6,'six sockets across three simulated devices');
+    assert.equal(new Set(clients.filter(c=>c.connected).map(c=>c.id)).size,6);
+    const tablet=extra[0];
+    const currentControl=await tablet.evaluate(()=>ctl.options.clientId);
+    const tc=clients.findLast(c=>c.id===currentControl&&c.connected);
+    assert(tc);assertSubs(tc,controlSubs);
+    publish(tc,'truma/estado/conexion','ONLINE',{at:Date.now()});publish(tc,'truma/estado/m5stack','ON',{at:Date.now()});
+    await waitFor(()=>tablet.evaluate(()=>enabled('agua')),'fresh Truma readings on tablet');
+    await tablet.evaluate(()=>render(7,false));
+    assert.deepEqual(published,[],'nothing on opening Aire');
+    await tablet.evaluate(()=>window.airSend('AUTH'));
+    await waitFor(()=>published.length===1,'one mock AUTH');assert.notEqual(await tablet.locator('.air-broad').getAttribute('data-wifi'),'on','not blue before ACK');
+    assert(pendingAuthAck);pendingAuthAck();
+    await waitFor(async()=>await tablet.locator('.air-broad').getAttribute('data-wifi')==='on','verified AUTH');
+    await tablet.evaluate(()=>{window.testPageHidden=true;document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('freeze'));});
+    await waitFor(()=>clients.filter(c=>c.connected).length===4,'tablet alone stops its connections');
+    await tablet.evaluate(()=>{window.testPageHidden=false;document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('resume'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('online'));});
+    await waitFor(()=>clients.filter(c=>c.connected).length===6,'one new read and control after wake');
+    assert.equal(await tablet.evaluate(()=>testSockets.length),4);
+    assert.equal(await tablet.evaluate(()=>enabled('agua')),false,'no reuse of old Truma state');
+    assert.notEqual(await tablet.locator('.air-broad').getAttribute('data-wifi'),'on');
+    assert.deepEqual(published,[['truma/control/aire','AUTH']],'no automatic AUTH or actuator commands on wake');
     assert.deepEqual(failures,[]);assert.deepEqual(errors,[]);
     assert(!external.some(u=>/workers\.dev|flespi/.test(u)),'no cloud polling or broker access');
     console.log('✓ '+engine.name()+': MQTT 5 real sobre WebSocket local; dos caídas y recuperaciones, ACL rechazada y recuperada, resuscripciones únicas, caché/fecha/estados, historial y temporizadores sin duplicados');

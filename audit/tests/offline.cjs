@@ -13,11 +13,18 @@ test('MQTT: el timestamp fraccional no cruza la medianoche',()=>{
  assert.equal(fn({properties:{userProperties:{timestamp:String(end/1000+1)}}},end),null);
 });
 test('MQTT: volver rápidamente del fondo sin duplicar conexiones',()=>{
- const js=s.match(/let hiddenAt=0,lastResume=0;[\s\S]+?window\.addEventListener\('online',resumeMQTT\);/)[0];
- const r=new Function(`const ev={}, Date={now:()=>now},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f};let now=10000,stamp={},ready=true,live={},pending=null,lateTruma=null,n=0,m=0;const ctl={connected:true},client={connected:true},readSession={},controlSession={},connect=()=>n++,startControl=()=>{m++;ready=true},refresh=()=>{};
-   ${js}
-   ev.pageshow();now+=100;document.hidden=true;ev.visibilitychange();now+=100;document.hidden=false;ev.visibilitychange();now+=100;ev.pageshow();ev.online();return [ready,n,m,hiddenAt];`)();
- assert.deepEqual(r,[true,1,1,0]);
+ const js=read('let mqttSuspended=false;','if("serviceWorker"');
+ const r=new Function(`const ev={},document={hidden:false,addEventListener:(k,f)=>ev[k]=f},window={addEventListener:(k,f)=>ev[k]=f},navigator={onLine:true};
+ let stamp={r:1},ready=true,live={},pending={},lateTruma=null,trumaRetained=null,solarState='ON',solarRetained=true,solarPending={},status='',ctlStatus='',readStarts=0,ctlStarts=0,retired=0;
+ const newClient=()=>({connected:true,end:()=>retired++});let ctl=newClient(),client=newClient();
+ const readSession={},controlSession={},flushSnapshot=()=>{},refresh=()=>{};
+ const connect=()=>{readStarts++;client=newClient()},startControl=()=>{ctlStarts++;ctl=newClient()};
+ ${js}
+ ev.pageshow();document.hidden=true;ev.visibilitychange();ev.freeze();ev.pagehide();
+ const paused=[client,ctl,ready,pending,Object.keys(stamp).length];
+ document.hidden=false;ev.visibilitychange();ev.resume();ev.pageshow();ev.online();
+ return [paused,readStarts,ctlStarts,retired,mqttSuspended];`)();
+ assert.deepEqual(r,[[null,null,false,null,0],1,1,2,false]);
 });
 test('BroadLink: solo confirmación nueva; al desconectar invalida la indicación local',()=>{
  const js=fs.readFileSync('aire-gold.js','utf8');
