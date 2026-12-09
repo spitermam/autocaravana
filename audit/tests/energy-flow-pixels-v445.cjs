@@ -6,7 +6,7 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs/promises'),ass
   const c=await b.newContext({viewport:{width:1080,height:270}});
   const p=await c.newPage();
   const app=await fs.readFile((process.argv[2]||'.')+'/index.html','utf8');
-  const js=app.slice(app.indexOf('const energyPulsePeriod'),app.indexOf('function flow56()'));
+  const js=app.slice(app.indexOf('const energyPulseCadence'),app.indexOf('function flow56()'));
   const style=app.slice(app.indexOf('<style id="energy-flow-v445">'),app.indexOf('</body></html>'));
   await p.setContent('<style>body{background:#000;margin:0}svg{display:block}</style>'+style+
      '<div id="view"><div class="g57"></div></div><script>const energyMotion={matches:false};'+js+'</script>');
@@ -38,6 +38,21 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs/promises'),ass
   assert(max(overlap[0][3])>90&&max(overlap[0][91])>90,'next pulse starts while previous head still on wire');
   const repeat=await read(.21);
   assert.deepEqual(repeat,overlap,'full native cycle exactly 3 seconds');
-  console.log(engine.name()+': painted pixels confirm 40%, gradient, reverse tip, three colors, overlap and exact repetition');
+  await p.evaluate(()=>{
+   document.querySelector('.g57').innerHTML=['short','medium','long'].map(cadence=>
+    '<svg width="1040" height="80" viewBox="0 0 400 80" preserveAspectRatio="none">'+
+    energyPulse('M8 40 H392',150,'live','green',{slot:cadence,cadence})+'</svg>').join('');
+  });
+  const comparable=await read(1.40);
+  assert.deepEqual(comparable[1].slice(0,49),comparable[0].slice(0,49),'medium preserves the leading highlight and speed');
+  assert.deepEqual(comparable[2].slice(0,49),comparable[0].slice(0,49),'long preserves the leading highlight and speed');
+  assert(max(comparable[2][38])>145&&max(comparable[2][97])>145&&max(comparable[2][50])<3,'long cable retains a dark gap between two visible highlights');
+  assert(max(comparable[1][86])>12&&max(comparable[0][86])<3,'medium cable advances next highlight versus short');
+  const start=await read(.21);
+  for(const [i,seconds] of [3,2.5,2].entries()){
+   const end=await read(seconds+.21);
+   assert.deepEqual(end[i],start[i],'full native cycle exactly '+seconds+' seconds');
+  }
+  console.log(engine.name()+': painted 40% pulse, gradient and reverse tip; 3/2.5/2 s cycles, unchanged speed, dark gaps');
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

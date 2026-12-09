@@ -130,8 +130,14 @@ async function motion(p,one){
    await p.evaluate(()=>refresh());
   assert(await p.evaluate(()=> {
    const phases=[...document.querySelectorAll('.ef445-mask animate')];
-   return phases.length>0&&phases.every(e=>e.getAttribute('dur')==='3s'&&Math.abs(Number(e.getAttribute('to'))-Number(e.getAttribute('from')))===88);
-  }),'next pulse starts in 3 s, before preceding head reaches the terminal');
+   return phases.length>0&&phases.every(e=>{
+    const sec=parseFloat(e.getAttribute('dur'));
+    const pitch=Math.abs(Number(e.getAttribute('to'))-Number(e.getAttribute('from')));
+    return [2,2.5,3].includes(sec)&&Math.abs(pitch/sec-88/3)<1e-6&&pitch>40&&pitch<100;
+   })&&phases.every(e=>e.getAttribute('dur')==='3s');
+  }),'Solar links use 3 s, with the original travel speed');
+  await state(p,'solar',0);
+  assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelectorAll('.ef445-mask animate')].map(e=>e.getAttribute('dur')))].sort()),['2.5s','2s','3s']);
   const was=p.viewportSize();
   await p.setViewportSize({width:was.height,height:was.width});
   await state(p,'solar',0);await settle(p);
