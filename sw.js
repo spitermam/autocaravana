@@ -1,4 +1,4 @@
-const C='camper-v452-20261210';
+const C='camper-v453-20261210';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
@@ -8,9 +8,18 @@ const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).h
 const airModule=new URL('./aire-gold.js?v=446',self.location).href;
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
+const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp'].map(p=>new URL('./'+p,self.location).href);
+const horizontalAssetOK=async r=>{
+ const mime=r.headers.get('Content-Type')||'';
+ if(!mime.toLowerCase().startsWith('image/webp'))return false;
+ const bytes=await r.clone().arrayBuffer();
+ if(bytes.byteLength<16)return false;
+ const v=new DataView(bytes);
+ return v.getUint32(0)===0x52494646&&v.getUint32(8)===0x57454250&&v.getUint32(4,true)+8===bytes.byteLength;
+};
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of [...pages,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error('Page download failed');await c.put(p,r);}catch(e){if(p===pages[0])throw e;}}
+ for(const p of [...pages,...horizontalArt,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok||(horizontalArt.includes(p)&&!await horizontalAssetOK(r)))throw Error('Required asset download failed');await c.put(p,r);}catch(e){if(p===pages[0]||horizontalArt.includes(p))throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -18,13 +27,13 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
 })()));
 self.addEventListener('fetch',e=>{
- if(e.request.url===mqttModule||e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
+ if(horizontalArt.includes(e.request.url)||e.request.url===mqttModule||e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
   e.respondWith((async()=>{
    const c=await caches.open(C);
    const asset=await c.match(e.request.url);
    if(asset)return asset;
    const r=await fetch(e.request);
-   if(r.ok)try{await c.put(e.request.url,r.clone())}catch{}
+   if(r.ok&&(!horizontalArt.includes(e.request.url)||await horizontalAssetOK(r)))try{await c.put(e.request.url,r.clone())}catch{}
    return r;
   })());
   return;
