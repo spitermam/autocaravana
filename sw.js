@@ -1,11 +1,11 @@
-const C='camper-v4697-20261211';
+const C='camper-v4698-20261211';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
 const desktopSolarLed=new URL('./styles/solar-led-v438.css',self.location).href;
 const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).href;
-const airModule=new URL('./aire-gold.js?v=446',self.location).href;
+const airModule=new URL('./aire-gold.js?v=4698',self.location).href;
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);

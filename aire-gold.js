@@ -221,13 +221,13 @@ html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view#
 html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .air-gold .air-display{font-size:clamp(13px,3.5vmin,29px)!important;gap:3px!important;font-weight:900!important;color:var(--thermal2)!important;text-shadow:0 0 4px var(--thermalGlow)!important}html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .air-gold .air-display b{font-size:1.12em!important}html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view#view .air-gold[data-thermal="off"] .air-display{display:none!important}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="belaire-2000.svg" alt="Belaire 2000">';
-let airOrderTimer=null;
+let airOrderTimer=null,airInterrupted=false;
 function setAirOrder(order){
  if(airOrderTimer!==null)clearTimeout(airOrderTimer);
  waiting=order;
  airOrderTimer=order?setTimeout(()=>{
    if(waiting!==order)return;
-   setAirOrder(null);info=order.cmd==='AUTH'?(order.ack?'Sin respuesta; comprueba antes de repetir · BroadLink no respondió':'Sin respuesta; comprueba antes de repetir · MQTT no confirmó el envío'):'Sin respuesta; comprueba antes de repetir';draw()
+   setAirOrder(null);info=order.cmd==='AUTH'?(order.ack?'Sin respuesta; comprueba antes de repetir · BroadLink no respondió':'Sin respuesta; comprueba antes de repetir · MQTT no confirmó el envío'):(order.ack?'Servidor MQTT aceptó la orden; puente sin respuesta · ejecución sin confirmar':'Sin acuse MQTT · ejecución sin confirmar');draw()
  },Math.max(1,order.until-Date.now())):null;
 }
 function desktopAir(){return typeof matchMedia==='function'&&matchMedia('(min-width:700px) and (hover:hover) and (pointer:fine)').matches}
@@ -235,13 +235,19 @@ function desktopAir(){return typeof matchMedia==='function'&&matchMedia('(min-wi
 function airProbeReady(){return Boolean(sub&&session===ctl&&ctl?.connected&&ready)}
 function online(){return airProbeReady()&&actual('conexion')==='ONLINE'&&actual('m5stack')==='ON'}
 function airRequestReady(cmd){return cmd==='AUTH'?airProbeReady():online()}
-function draw(){if(active!==7)return;const root=document.getElementById('view');const ok=online(),locked=actual('seguridad')!=='ON',disabled=(!ok||waiting)?'disabled':'';
+function draw(){if(active!==7)return;const root=document.getElementById('view');const ok=online(),locked=actual('seguridad')!=='ON',disabled=(!ok||waiting||orderGuard('aire'))?'disabled':'';
 const mqttReady=airProbeReady(),probeDisabled=(!mqttReady||waiting)?'disabled':'';
 const headline=ok?'Control MQTT conectado':desktopAir()&&mqttReady?'Control: esperando datos recientes':'Control MQTT no disponible';
-const detail=probeNotice?info+(ok?'':' · Mandos bloqueados'):airSaved&&!ok?'Guardado: '+airSaved.cmd+' · '+new Date(airSaved.at).toLocaleTimeString('es-ES')+' · sin confirmar':desktopAir()&&!ok&&info==='Control disponible · comprueba BroadLink'?(mqttReady?'Esperando estado ONLINE y M5Stack ON de Truma':'Control no confirmado · sin conexión'):info;
-const markup='<section class="air-gold" data-thermal="'+(airRunning&&/^(COOL|HEAT) /.test(airApplied)?airApplied.split(' ')[0]:'off')+'"><div class="air-head"><h2>❄ Aire Acondicionado (BroadLink)</h2><b class="'+(ok?'air-ok':'')+'">'+headline+'</b></div><div class="air-main"><div class="air-box air-device">'+('<div class="air-visual '+(airRunning?'running':'')+'">'+(airRunning?art:art.replace('class="air-art"','class="air-art air-stopped"'))+(airRunning&&/^(COOL|HEAT) \d+ /.test(airApplied)?'<span class="air-display"><span>'+(airApplied.startsWith('COOL')?'❄︎':'☀︎')+'</span><b>'+Number(airApplied.split(' ')[1])+'°C</b></span>':'')+'<span class="air-flow" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="air-flow air-flow-upper" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>')+'<div class="air-broad" data-wifi="'+(mqttReady?(waiting?.cmd==='AUTH'?'pending':checked?'on':'off'):'off')+'"><svg viewBox="0 0 160 100" aria-label="BroadLink RM4C Mini"><defs><linearGradient id="bltop" x2="0" y2="1"><stop stop-color="#637b9b"/><stop offset=".35" stop-color="#111c30"/><stop offset="1" stop-color="#010307"/></linearGradient><linearGradient id="blside"><stop stop-color="#06080e"/><stop offset=".18" stop-color="#a4b9d4"/><stop offset=".3" stop-color="#111827"/><stop offset=".85" stop-color="#05070c"/><stop offset="1" stop-color="#9ab4cb"/></linearGradient></defs><g class="bl-wifi" fill="none" stroke="#00baff" stroke-width="4" stroke-linecap="round"><path d="M53 22Q80 0 107 22M62 31Q80 16 98 31M72 40Q80 33 88 40"/></g><ellipse cx="80" cy="88" rx="60" ry="8" fill="#000"/><path d="M20 70Q20 51 80 51Q140 51 140 70V82Q80 105 20 82Z" fill="url(#blside)" stroke="#8195b0"/><ellipse cx="80" cy="68" rx="60" ry="21" fill="url(#bltop)" stroke="#a9c5e0"/><circle class="bl-led" cx="80" cy="60" r="2" fill="#00d9ff"/></svg><b>BroadLink<br>RM4C Mini</b></div></div><div class="air-box"><h3>Temperatura seleccionada</h3><div class="air-temp"><button onclick="airAdjust(-1)">−</button><span class="air-number">'+temp+' °C</span><button onclick="airAdjust(1)">+</button></div><input aria-label="Temperatura" type="range" min="18" max="30" value="'+temp+'" onchange="airSetTemp(this.value)"></div><div class="air-box"><div class="air-power"><button '+disabled+' '+(locked?'disabled':'')+' onclick="airSend()"><img class="air-power-art" src="power-on.webp" alt="">ON / Aplicar</button><button '+disabled+' onclick="airSend(\'OFF\')"><img class="air-power-art" src="power-off.webp" alt="">OFF</button></div></div></div><div class="air-modes">'+modes.map(([k,i,l])=>'<button class="'+(mode===k?'chosen':'')+'" onclick="airMode(\''+k+'\')"><span class="air-symbol"><img class="air-mode-art" src="'+({COOL:'modo-frio.webp',HEAT:'modo-calor.webp',FAN:'modo-ventilacion.webp',DRY:'modo-dry.webp',RECIRC:'modo-recirc.webp'}[k])+'" alt=""></span>'+l+'</button>').join('')+'</div><h3>Velocidad del ventilador</h3><div class="air-speeds">'+speeds.map(([k,l])=>'<button '+(!['COOL','HEAT'].includes(mode)?'disabled':'')+' class="'+(speed===k?'chosen':'')+'" onclick="airSpeed(\''+k+'\')"><img class="air-fan" src="modo-ventilacion.webp" alt=""> '+l+'</button>').join('')+'</div><div class="air-actions"><button '+probeDisabled+' onclick="airSend(\'AUTH\')">Comprobar conexión</button><button '+disabled+' onclick="sendTrumaCommand(\'seguridad\',\''+(locked?'ON':'OFF')+'\')">'+(locked?'🔒 Desbloquear 10 s':'🔓 Bloquear')+'</button></div><div class="air-result">'+detail+'</div><small>Selección local · ON/Aplicar envía la orden. El infrarrojo no confirma el estado físico. Ventilación, recirculación y DRY usan sus perfiles capturados.</small></section>';if(root.dataset.airMarkup!==markup||!root.querySelector('.air-gold')){root.innerHTML=markup;root.dataset.airMarkup=markup}}
+const detail=orderGuard('aire')&&!waiting&&!probeNotice&&!airInterrupted?'Ejecución no confirmada · Aire: comprueba físicamente el aparato; utiliza el mando local si es necesario. AUTH no habilita la repetición.':airInterrupted?info:probeNotice?info+(ok?'':' · Mandos bloqueados'):airSaved&&!ok?'Última respuesta del puente guardada: '+airSaved.cmd+' · '+new Date(airSaved.at).toLocaleTimeString('es-ES')+' · sin confirmar':desktopAir()&&!ok&&info==='Control disponible · comprueba BroadLink'?(mqttReady?'Esperando estado ONLINE y M5Stack ON de Truma':'Control no confirmado · sin conexión'):info;
+const markup='<section class="air-gold" data-thermal="'+(airRunning&&/^(COOL|HEAT) /.test(airApplied)?airApplied.split(' ')[0]:'off')+'"><div class="air-head"><h2>❄ Aire Acondicionado (BroadLink)</h2><b class="'+(ok?'air-ok':'')+'">'+headline+'</b></div><div class="air-main"><div class="air-box air-device">'+('<div class="air-visual '+(airRunning?'running':'')+'">'+(airRunning?art:art.replace('class="air-art"','class="air-art air-stopped"'))+(airRunning&&/^(COOL|HEAT) \d+ /.test(airApplied)?'<span class="air-display"><span>'+(airApplied.startsWith('COOL')?'❄︎':'☀︎')+'</span><b>'+Number(airApplied.split(' ')[1])+'°C</b></span>':'')+'<span class="air-flow" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="air-flow air-flow-upper" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>')+'<div class="air-broad" data-wifi="'+(mqttReady?(waiting?.cmd==='AUTH'?'pending':checked?'on':'off'):'off')+'"><svg viewBox="0 0 160 100" aria-label="BroadLink RM4C Mini"><defs><linearGradient id="bltop" x2="0" y2="1"><stop stop-color="#637b9b"/><stop offset=".35" stop-color="#111c30"/><stop offset="1" stop-color="#010307"/></linearGradient><linearGradient id="blside"><stop stop-color="#06080e"/><stop offset=".18" stop-color="#a4b9d4"/><stop offset=".3" stop-color="#111827"/><stop offset=".85" stop-color="#05070c"/><stop offset="1" stop-color="#9ab4cb"/></linearGradient></defs><g class="bl-wifi" fill="none" stroke="#00baff" stroke-width="4" stroke-linecap="round"><path d="M53 22Q80 0 107 22M62 31Q80 16 98 31M72 40Q80 33 88 40"/></g><ellipse cx="80" cy="88" rx="60" ry="8" fill="#000"/><path d="M20 70Q20 51 80 51Q140 51 140 70V82Q80 105 20 82Z" fill="url(#blside)" stroke="#8195b0"/><ellipse cx="80" cy="68" rx="60" ry="21" fill="url(#bltop)" stroke="#a9c5e0"/><circle class="bl-led" cx="80" cy="60" r="2" fill="#00d9ff"/></svg><b>BroadLink<br>RM4C Mini</b></div></div><div class="air-box"><h3>Temperatura seleccionada</h3><div class="air-temp"><button onclick="airAdjust(-1)">−</button><span class="air-number">'+temp+' °C</span><button onclick="airAdjust(1)">+</button></div><input aria-label="Temperatura" type="range" min="18" max="30" value="'+temp+'" onchange="airSetTemp(this.value)"></div><div class="air-box"><div class="air-power"><button '+disabled+' '+(locked?'disabled':'')+' onclick="airSend()"><img class="air-power-art" src="power-on.webp" alt="">ON / Aplicar</button><button '+disabled+' onclick="airSend(\'OFF\')"><img class="air-power-art" src="power-off.webp" alt="">OFF</button></div></div></div><div class="air-modes">'+modes.map(([k,i,l])=>'<button class="'+(mode===k?'chosen':'')+'" onclick="airMode(\''+k+'\')"><span class="air-symbol"><img class="air-mode-art" src="'+({COOL:'modo-frio.webp',HEAT:'modo-calor.webp',FAN:'modo-ventilacion.webp',DRY:'modo-dry.webp',RECIRC:'modo-recirc.webp'}[k])+'" alt=""></span>'+l+'</button>').join('')+'</div><h3>Velocidad del ventilador</h3><div class="air-speeds">'+speeds.map(([k,l])=>'<button '+(!['COOL','HEAT'].includes(mode)?'disabled':'')+' class="'+(speed===k?'chosen':'')+'" onclick="airSpeed(\''+k+'\')"><img class="air-fan" src="modo-ventilacion.webp" alt=""> '+l+'</button>').join('')+'</div><div class="air-actions"><button '+probeDisabled+' onclick="airSend(\'AUTH\')">Comprobar conexión</button><button '+disabled+' onclick="sendTrumaCommand(\'seguridad\',\''+(locked?'ON':'OFF')+'\')">'+(locked?'🔒 Desbloquear 10 s':'🔓 Bloquear')+'</button></div><div class="air-result" role="status" aria-live="polite">'+detail+(orderGuard('aire')&&probeNotice?' · Aire bloqueado hasta comprobación física.':'')+'</div>'+(orderGuard('aire')?.id&&!waiting?'<button class="air-recheck" onclick="airAttestLocal()">He comprobado el aparato</button>':'')+'<small>Visualización de la orden, no del estado físico. Ventilación, recirculación y DRY usan perfiles guardados.</small></section>';if(root.dataset.airMarkup!==markup||!root.querySelector('.air-gold')){root.innerHTML=markup;root.dataset.airMarkup=markup}}
+window.airAttestLocal=()=>{
+ const g=orderGuard('aire');if(!g?.id||active!==7||waiting||document.hidden)return;
+ if(!window.confirm('Confirma que acabas de comprobar presencialmente el estado del aire en el aparato, no en la web. Esto solo habilita la siguiente acción manual; no envía ninguna orden.'))return;
+ if(releaseOrderGuard('aire',g)){airInterrupted=false;probeNotice=false;info='Comprobación manual registrada · no se envió ninguna orden';draw();}
+};
 window.airAdjust=n=>{temp=Math.max(18,Math.min(30,temp+n));draw()};window.airSetTemp=n=>{temp=Math.max(18,Math.min(30,Number(n)));draw()};window.airMode=m=>{if(modes.some(x=>x[0]===m))mode=m;draw()};window.airSpeed=s=>{if(speeds.some(x=>x[0]===s))speed=s;draw()};
 let airSubGeneration=0,airSubPending=false;
+const airAckCodes=new WeakMap();
 const AIR_AUTH_ACK_MS=10000,AIR_AUTH_RESULT_MS=20000,AIR_AUTH_CLOCK_SKEW_MS=90000;
 function airAuthTimestampOK(packet,order){
  const raw=packet?.properties?.userProperties?.timestamp;
@@ -252,38 +258,46 @@ function airAuthTimestampOK(packet,order){
  return Number.isFinite(at)&&at>0&&at>=order.sentAt-AIR_AUTH_CLOCK_SKEW_MS&&at<=now+AIR_AUTH_CLOCK_SKEW_MS;
 }
 function airFinishReply(order,result,at){
- if(waiting!==order||order.client!==ctl||!airRequestReady(order.cmd)||document.hidden)return;
- const cmd=order.cmd;setAirOrder(null);
+ if(waiting!==order||order.client!==ctl||!order.ack||!airRequestReady(order.cmd)||document.hidden)return;
+ const cmd=order.cmd;if(order.guard&&result==='ACEPTADO')releaseOrderGuard('aire',order.guard);if(order.guard&&result!=='ACEPTADO')airInterrupted=true;setAirOrder(null);
  if(cmd==='AUTH')checked=result==='ACEPTADO';
  if(result==='ACEPTADO'&&cmd!=='AUTH'){
   airRunning=cmd!=='OFF';airApplied=airRunning?cmd:'';
   if(validAirChoice(cmd)){airSaved={cmd,at:at??Date.now()};try{localStorage.setItem(airSavedKey,JSON.stringify(airSaved))}catch{}}
  }
- info=result==='ACEPTADO'?(cmd==='AUTH'?'BroadLink respondió a la comprobación':'Orden aceptada: '+cmd+' · estado físico no confirmado'):(cmd==='AUTH'?'Comprobación: ':'Orden ')+result.toLowerCase();draw();
+ info=result==='ACEPTADO'?(cmd==='AUTH'?'Respuesta del puente compatible con la comprobación; mandos sin cambios':'Respuesta compatible del puente: '+cmd+' · infrarrojo y estado físico sin confirmar'):'El puente informó: '+result.toLowerCase()+' · '+cmd+' · ejecución sin confirmar'+(orderGuard('aire')&&!probeNotice?' · comprueba físicamente el aparato antes de repetir':'');draw();
 }
 window.airSend=(cmd)=>{
  cmd=cmd||(['COOL','HEAT'].includes(mode)?mode+' '+temp+' '+speed:mode);
  if(!airRequestReady(cmd)||waiting||document.hidden)return;
- const auth=cmd==='AUTH';
+ const auth=cmd==='AUTH';if(!auth&&orderGuard('aire'))return;
  if(!['OFF','AUTH'].includes(cmd)&&actual('seguridad')!=='ON')return;
  const sentAt=Date.now(),x=ctl;
- let order={cmd,sentAt,until:sentAt+(auth?AIR_AUTH_ACK_MS:10000),client:x,ack:false,early:null};
- setAirOrder(order);probeNotice=auth;if(auth)checked=false;
- info=auth?'Comprobando BroadLink…':'Esperando respuesta de BroadLink…';draw();
+ const guard=auth?null:holdOrderGuard('aire','ir');if(!auth&&!guard){draw();return;}
+ let order={cmd,sentAt,guard,until:sentAt+(auth?AIR_AUTH_ACK_MS:10000),client:x,ack:false,early:null};
+ airInterrupted=false;setAirOrder(order);probeNotice=auth;if(auth)checked=false;
+ info=auth?'Comprobación enviada · esperando acuse MQTT…':'Orden enviada · esperando acuse MQTT…';draw();
  try{x.publish('truma/control/aire',cmd,{qos:1,retain:false},(e,a)=>{
    if(waiting!==order||ctl!==x)return;
-   if(e||(a?.reasonCode??0)>=128){setAirOrder(null);info='Error MQTT; comprueba antes de repetir';draw();return;}
-   if(!auth)return;
-   order.ack=true;order.until=Date.now()+AIR_AUTH_RESULT_MS;setAirOrder(order);
+   const codes=airAckCodes.get(x), code=codes?.get(a?.messageId);codes?.delete(a?.messageId);
+   if(e||code!==0){if(code===16||code>=128)releaseOrderGuard('aire',order.guard);setAirOrder(null);info=code===16?'Servidor MQTT sin destinatario · ejecución sin confirmar':code!==undefined&&code!==0?'Envío rechazado por MQTT · ejecución sin confirmar':'Error MQTT · ejecución sin confirmar';draw();return;}
+   order.ack=true;
+   if(auth){order.until=Date.now()+AIR_AUTH_RESULT_MS;setAirOrder(order);}
    if(order.early)airFinishReply(order,order.early.result,order.early.at);
-   else{info='MQTT aceptó la comprobación · esperando BroadLink…';draw();}
+   else{info='Servidor MQTT aceptó '+(auth?'la comprobación':'la orden')+' · esperando respuesta del puente…';draw();}
  })}catch(e){setAirOrder(null);info='Error de envío';draw()}
 };
 function attach(){
  if(session===ctl)return;
+ if(waiting){airInterrupted=true;info=waiting.cmd==='AUTH'?'Comprobación interrumpida · respuesta sin confirmar':'Conexión perdida · ejecución no confirmada (Aire)';}
  session=ctl;airRunning=false;airApplied='';sub=false;airSubPending=false;airSubGeneration++;setAirOrder(null);checked=false;probeNotice=false;
  if(!session)return;
- const x=session,topic='truma/aire/resultado';
+ const x=session,topic='truma/aire/resultado',codes=new Map();airAckCodes.set(x,codes);
+ x.on('packetreceive',p=>{
+   if(session!==x||p?.cmd!=='puback'||!Number.isInteger(p.messageId))return;
+   codes.set(p.messageId,p.reasonCode??0);
+   if(codes.size>64)codes.delete(codes.keys().next().value);
+ });
  const subscribe=()=>{
    if(session!==x||!x.connected||sub||airSubPending)return;
    airSubPending=true;const generation=airSubGeneration;
@@ -291,24 +305,25 @@ function attach(){
      if(session!==x||generation!==airSubGeneration||!x.connected)return;
      airSubPending=false;
      sub=!e&&Array.isArray(g)&&g.some(v=>(v.topic===topic||v.topic===undefined)&&v.qos<128);
-     if(!waiting)info=sub?'Control disponible · comprueba BroadLink':'MQTT rechazó la suscripción de BroadLink';draw();
+     if(!waiting&&!airInterrupted)info=sub?'Control disponible · comprueba BroadLink':'MQTT rechazó la suscripción de BroadLink';draw();
    });
  };
  const reset=()=>{
    if(session!==x)return;
+   if(waiting){airInterrupted=true;info=waiting.cmd==='AUTH'?'Comprobación interrumpida · respuesta sin confirmar':'Conexión perdida · ejecución no confirmada (Aire)';}
    sub=false;airSubPending=false;airSubGeneration++;setAirOrder(null);checked=false;probeNotice=false;airRunning=false;airApplied='';
-   info='Conexión perdida; estado no confirmado';draw();
+   if(!airInterrupted)info='Conexión perdida; estado no confirmado';draw();
  };
- x.on('connect',subscribe);x.on('reconnect',reset);x.on('close',reset);
+ x.on('connect',()=>{codes.clear();subscribe()});x.on('reconnect',reset);x.on('close',reset);
  x.on('message',(k,v,p)=>{
    const order=waiting;
-   if(session!==x||k!==topic||p?.retain||!order||order.client!==x||!airRequestReady(order.cmd)||document.hidden||Date.now()>order.until)return;
+   if(session!==x||k!==topic||p?.retain||p?.dup||!order||order.client!==x||!airRequestReady(order.cmd)||document.hidden||Date.now()>order.until)return;
    const auth=order.cmd==='AUTH',at=packetTimestamp(p);
-   if(auth?!airAuthTimestampOK(p,order):(at===null?hasPacketTimestamp(p):at<order.sentAt))return;
+   if(auth?!airAuthTimestampOK(p,order):(at===null||at<order.sentAt))return;
    const value=v.toString(),prefix=order.cmd+':';if(!value.startsWith(prefix))return;
    const result=value.slice(prefix.length);
    if(!['ACEPTADO','ERROR','BLOQUEADO','INVALIDO','OCUPADO'].includes(result))return;
-   if(auth&&!order.ack){if(!order.early)order.early={result,at};return;}
+   if(!order.ack){if(!order.early||((at??0)>(order.early.at??0)))order.early={result,at};return;}
    airFinishReply(order,result,at);
  });
  if(x.connected)subscribe();
@@ -319,7 +334,7 @@ const oldRefresh=refresh;refresh=function(){
  if(!airProbeReady()||document.hidden)checked=false;
  if(!online()||document.hidden){airRunning=false;airApplied='';}
  if(waiting&&(!airRequestReady(waiting.cmd)||document.hidden)){
-   setAirOrder(null);info='Comprobación interrumpida; estado no confirmado';
+   airInterrupted=true;info=waiting.cmd==='AUTH'?'Comprobación interrumpida · respuesta sin confirmar':'Control interrumpido · ejecución no confirmada (Aire)';setAirOrder(null);
  }
  oldRefresh();if(active===7)draw();
 };
