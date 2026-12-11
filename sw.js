@@ -1,4 +1,4 @@
-const C='camper-v4698-20261211';
+const C='camper-v4699-20261211';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
