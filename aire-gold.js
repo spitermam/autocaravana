@@ -267,16 +267,88 @@ function airFinishReply(order,result,at){
  }
  info=result==='ACEPTADO'?(cmd==='AUTH'?'Respuesta del puente compatible con la comprobación; mandos sin cambios':'Respuesta compatible del puente: '+cmd+' · infrarrojo y estado físico sin confirmar'):'El puente informó: '+result.toLowerCase()+' · '+cmd+' · ejecución sin confirmar'+(orderGuard('aire')&&!probeNotice?' · comprueba físicamente el aparato antes de repetir':'');draw();
 }
-window.airSend=(cmd)=>{
+const AIR_CONSENT_LIMIT_MS=15000;
+let airConsent=null,airConsentGeneration=0,airNeedsNewConsent=false;
+function airCanSend(cmd){
+ if(cmd==='AUTH')return !document.hidden&&airRequestReady(cmd); // Keep the existing non-actuating probe.
+ return active===7&&!document.hidden&&navigator.onLine!==false&&airRequestReady(cmd)&&(cmd==='OFF'||actual('seguridad')==='ON');
+}
+function airGateLease(k,expected,now){
+ if(actual(k)!==expected)return 0;
+ const heartbeat=controlGateSamples.get(ctl)?.[k],strict=live[k];
+ const chosen=heartbeat?.value===expected&&heartbeat.at>=(strict?.at||0)&&heartbeat.at<=now?heartbeat:strict;
+ if(chosen?.value!==expected||!Number.isFinite(chosen.at)||chosen.at>now||(!['conexion','m5stack'].includes(k)&&chosen.dated!==chosen.at))return 0;
+ return chosen.at+controlStateTTL;
+}
+function makeAirLease(cmd){
+ const now=Date.now();
+ if(!airCanSend(cmd))return null;
+ const until=Math.min(now+AIR_CONSENT_LIMIT_MS,airGateLease('conexion','ONLINE',now),airGateLease('m5stack','ON',now),cmd==='OFF'?Infinity:airGateLease('seguridad','ON',now));
+ return until>now?{client:ctl,generation:airConsentGeneration,subscription:airSubGeneration,startedAt:now,observedAt:now,until,monotonicUntil:performance.now()+until-now}:null;
+}
+function airLeaseValid(lease,cmd){
+ const now=Date.now();
+ if(!lease||lease.client!==ctl||lease.generation!==airConsentGeneration||lease.subscription!==airSubGeneration||now<lease.observedAt||now>=lease.until||performance.now()>=lease.monotonicUntil||!airCanSend(cmd)||!makeAirLease(cmd))return false;
+ lease.observedAt=now;return true;
+}
+function airConsentExpired(){
+ airNeedsNewConsent=true;airInterrupted=true;probeNotice=false;info='No enviada · conexión o confirmación caducada. Vuelve a pulsar el mando y confirma de nuevo.';draw();
+}
+function invalidateAirConsent(){
+ airConsentGeneration++;
+ if(airConsent?.dialog.open)airConsent.dialog.close('expired');
+}
+function inspectAirConsent(){
+ if(airConsent&&!airLeaseValid(airConsent.lease,airConsent.cmd))invalidateAirConsent();
+}
+function askAirOrder(cmd,lease){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');
+  dialog.className='air-gold';dialog.setAttribute('aria-label','Confirmar mando de Aire');
+  dialog.innerHTML='<form method="dialog"><h3>Confirmar mando de Aire</h3><p>¿Enviar la orden <strong></strong> al aparato?</p><p><button value="cancel" autofocus>Cancelar</button> <button value="send">Confirmar</button></p></form>';
+  dialog.querySelector('strong').textContent=cmd;
+  const entry={cmd,lease,dialog};
+  airConsent=entry;
+  let timer;
+  const finish=outcome=>{if(airConsent===entry)airConsent=null;clearTimeout(timer);dialog.remove();resolve(outcome)};
+  dialog.addEventListener('close',()=>finish(dialog.returnValue),{once:true});
+  try{document.body.append(dialog);dialog.showModal();timer=setTimeout(()=>{if(dialog.open)dialog.close('expired')},Math.max(1,lease.until-Date.now()));}
+  catch{finish('expired')}
+ });
+}
+window.addEventListener('offline',invalidateAirConsent);
+window.addEventListener('pagehide',invalidateAirConsent);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateAirConsent()});
+
+window.airSend=async(cmd)=>{
  cmd=cmd||(['COOL','HEAT'].includes(mode)?mode+' '+temp+' '+speed:mode);
- if(!airRequestReady(cmd)||waiting||document.hidden)return;
- const auth=cmd==='AUTH';if(!auth&&orderGuard('aire'))return;
- if(!['OFF','AUTH'].includes(cmd)&&actual('seguridad')!=='ON')return;
+ if(waiting||airConsent)return;
+ const auth=cmd==='AUTH';if(auth&&!airCanSend(cmd))return;
+ if(!auth&&orderGuard('aire'))return;
+ let lease=null;
+ if(!auth){
+   lease=makeAirLease(cmd);if(!lease){airConsentExpired();return}
+   if(airNeedsNewConsent){
+     const answer=await askAirOrder(cmd,lease);
+     if(answer==='expired'||(answer==='send'&&!airLeaseValid(lease,cmd))){airConsentExpired();return}
+     if(answer!=='send'||waiting||orderGuard('aire'))return;
+   }
+ }
  const sentAt=Date.now(),x=ctl;
  const guard=auth?null:holdOrderGuard('aire','ir');if(!auth&&!guard){draw();return;}
+ function canPublishFresh(){
+   return x===ctl&&airCanSend(cmd)&&(auth||(orderGuard('aire')?.id===guard.id&&airLeaseValid(lease,cmd)));
+ }
+ function abortBeforeSend(){
+   if(guard)releaseOrderGuard('aire',guard); // This attempt did not reach publish.
+   if(!auth)airConsentExpired();
+ }
+ if(!canPublishFresh()){abortBeforeSend();return;}
  let order={cmd,sentAt,guard,until:sentAt+(auth?AIR_AUTH_ACK_MS:10000),client:x,ack:false,early:null};
  airInterrupted=false;setAirOrder(order);probeNotice=auth;if(auth)checked=false;
  info=auth?'Comprobación enviada · esperando acuse MQTT…':'Orden enviada · esperando acuse MQTT…';draw();
+ if(!canPublishFresh()){setAirOrder(null);abortBeforeSend();return;}
+ if(!auth)airNeedsNewConsent=false;
  try{x.publish('truma/control/aire',cmd,{qos:1,retain:false},(e,a)=>{
    if(waiting!==order||ctl!==x)return;
    const codes=airAckCodes.get(x), code=codes?.get(a?.messageId);codes?.delete(a?.messageId);
@@ -289,6 +361,7 @@ window.airSend=(cmd)=>{
 };
 function attach(){
  if(session===ctl)return;
+ invalidateAirConsent();
  if(waiting){airInterrupted=true;info=waiting.cmd==='AUTH'?'Comprobación interrumpida · respuesta sin confirmar':'Conexión perdida · ejecución no confirmada (Aire)';}
  session=ctl;airRunning=false;airApplied='';sub=false;airSubPending=false;airSubGeneration++;setAirOrder(null);checked=false;probeNotice=false;
  if(!session)return;
@@ -310,12 +383,14 @@ function attach(){
  };
  const reset=()=>{
    if(session!==x)return;
+   invalidateAirConsent();
    if(waiting){airInterrupted=true;info=waiting.cmd==='AUTH'?'Comprobación interrumpida · respuesta sin confirmar':'Conexión perdida · ejecución no confirmada (Aire)';}
    sub=false;airSubPending=false;airSubGeneration++;setAirOrder(null);checked=false;probeNotice=false;airRunning=false;airApplied='';
    if(!airInterrupted)info='Conexión perdida; estado no confirmado';draw();
  };
- x.on('connect',()=>{codes.clear();subscribe()});x.on('reconnect',reset);x.on('close',reset);
+ x.on('connect',()=>{codes.clear();subscribe()});x.on('reconnect',reset);x.on('disconnect',reset);x.on('close',reset);
  x.on('message',(k,v,p)=>{
+   if(session===x&&k.startsWith('truma/estado/'))inspectAirConsent();
    const order=waiting;
    if(session!==x||k!==topic||p?.retain||p?.dup||!order||order.client!==x||!airRequestReady(order.cmd)||document.hidden||Date.now()>order.until)return;
    const auth=order.cmd==='AUTH',at=packetTimestamp(p);
@@ -328,9 +403,9 @@ function attach(){
  });
  if(x.connected)subscribe();
 }
-const oldRender=render;render=function(i,scroll=true){if(i!==7){oldRender(i,scroll);return}const entering=active!==7;if(entering)checked=false;active=7;document.body.dataset.tab='7';document.body.classList.remove('home');document.querySelectorAll('#nav button').forEach((b,j)=>{b.classList.toggle('active',b.classList.contains('air-nav'));b.setAttribute('aria-current',b.classList.contains('air-nav')?'page':'false')});draw();if(entering){airFitKey='';fitAir()};if(scroll)window.scrollTo(0,0)};
+const oldRender=render;render=function(i,scroll=true){if(i!==7){if(active===7)invalidateAirConsent();oldRender(i,scroll);return}const entering=active!==7;if(entering)checked=false;active=7;document.body.dataset.tab='7';document.body.classList.remove('home');document.querySelectorAll('#nav button').forEach((b,j)=>{b.classList.toggle('active',b.classList.contains('air-nav'));b.setAttribute('aria-current',b.classList.contains('air-nav')?'page':'false')});draw();if(entering){airFitKey='';fitAir()};if(scroll)window.scrollTo(0,0)};
 const oldRefresh=refresh;refresh=function(){
- attach();
+ attach();inspectAirConsent();
  if(!airProbeReady()||document.hidden)checked=false;
  if(!online()||document.hidden){airRunning=false;airApplied='';}
  if(waiting&&(!airRequestReady(waiting.cmd)||document.hidden)){

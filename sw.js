@@ -1,14 +1,23 @@
-const C='camper-v46910-20261212';
+const C='camper-v46911-20261212';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
 const desktopSolarLed=new URL('./styles/solar-led-v438.css',self.location).href;
 const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).href;
-const airModule=new URL('./aire-gold.js?v=4698',self.location).href;
+const airModule=new URL('./aire-gold.js?v=46911',self.location).href;
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
+// Dos archivos de mando deben corresponder al mismo paquete de seguridad.
+const protectedAssets=new Map([[pages[0],'0af7380d2ef07942e7d0ec1de9bead1e89178786807edb3b255cef1199150201'],[airModule,'91ed3bae0e59bcf8e73ce76e7b14adf3b91d50a5afcb7442dc761026435963b7']]);
+async function protectedAssetOK(path,response){
+ if(!protectedAssets.has(path))return true;
+ if(!response?.ok||!self.crypto?.subtle)return false;
+ const bytes=await response.clone().arrayBuffer();
+ const digest=new Uint8Array(await self.crypto.subtle.digest('SHA-256',bytes));
+ return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')===protectedAssets.get(path);
+}
 const horizontalAssetOK=async r=>{
  const mime=r.headers.get('Content-Type')||'';
  if(!mime.toLowerCase().startsWith('image/webp'))return false;
@@ -19,7 +28,7 @@ const horizontalAssetOK=async r=>{
 };
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of [...pages,...horizontalArt,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok||(horizontalArt.includes(p)&&!await horizontalAssetOK(r)))throw Error('Required asset download failed');await c.put(p,r);}catch(e){if(p===pages[0]||horizontalArt.includes(p))throw e;}}
+ for(const p of [...pages,...horizontalArt,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok||!await protectedAssetOK(p,r)||(horizontalArt.includes(p)&&!await horizontalAssetOK(r)))throw Error('Required asset download failed');await c.put(p,r);}catch(e){if(protectedAssets.has(p)||horizontalArt.includes(p))throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -31,8 +40,9 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
    const c=await caches.open(C);
    const asset=await c.match(e.request.url);
-   if(asset)return asset;
+   if(asset&&await protectedAssetOK(e.request.url,asset))return asset;
    const r=await fetch(e.request);
+   if(!await protectedAssetOK(e.request.url,r))return new Response('Módulo de mando no verificado',{status:503});
    if(r.ok&&(!horizontalArt.includes(e.request.url)||await horizontalAssetOK(r)))try{await c.put(e.request.url,r.clone())}catch{}
    return r;
   })());
@@ -48,12 +58,12 @@ self.addEventListener('fetch',e=>{
   const c=await caches.open(C);
   try{
    const r=await fetch(e.request,{cache:'no-store'});
-   if(!r.ok)throw Error('network');
+   if(!r.ok||!await protectedAssetOK(p,r))throw Error('network or version mismatch');
    try{await c.put(p,r.clone());}catch{}
    return r;
   }catch{
    const cached=await c.match(p);
-   if(!cached)return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+   if(!cached||!await protectedAssetOK(p,cached))return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    const html=await cached.text();
    const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · No se pudo descargar la página actual</div>';
    return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
