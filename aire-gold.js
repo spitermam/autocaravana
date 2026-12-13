@@ -365,6 +365,16 @@ html body[data-tab="7"] main #view#view#view#view#view#view#view#view#view#view#
 #view section.air-gold .air-actions button{height:auto!important;min-height:30px!important;font-size:clamp(11px,3.8dvh,16px)!important}
 }
 }
+
+/* Original airStream timing, applied only to the visual trace of a remembered ON request. */
+#view .air-gold[data-last-request="on"][data-last-mode="COOL"] .air-last-streams i{background:linear-gradient(180deg,#efffff,#00c8ff 20%,#006aff 60%,transparent);filter:drop-shadow(0 0 5px #00bfff) blur(.6px)}
+#view .air-gold[data-last-request="on"][data-last-mode="HEAT"] .air-last-streams i{background:linear-gradient(180deg,#fff1bc,#ff782b 25%,#ff3018 65%,transparent);filter:drop-shadow(0 0 6px #ff421a)}
+@media(prefers-reduced-motion:no-preference){
+#view .air-gold[data-last-request="on"] .air-last-streams i{transform-origin:top;animation:airStream 1.5s linear infinite!important}
+#view .air-gold[data-last-request="on"] .air-last-streams i:nth-child(2){animation-delay:-.4s!important}
+#view .air-gold[data-last-request="on"] .air-last-streams i:nth-child(3){animation-delay:-.8s!important}
+#view .air-gold[data-last-request="on"] .air-last-streams i:nth-child(4){animation-delay:-1.2s!important}
+}
 `;document.head.append(css);
 const art='<img class="air-art" style="object-fit:contain" src="belaire-2000.svg" alt="Belaire 2000">';
 let airOrderTimer=null,airInterrupted=false;
