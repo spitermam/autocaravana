@@ -1,4 +1,122 @@
-<!doctype html><html lang="es"><head><style id="truma-470-filas-aisladas">
+<!doctype html><html lang="es"><head><style id="truma-470-iphone-horizontal">
+@layer truma470PhoneLandscape {
+  /* Pantalla táctil de teléfono en horizontal, no solo una ventana baja. */
+  @media (orientation:landscape) and (hover:none) and (pointer:coarse) and (min-width:570px) and (max-width:970px) and (max-height:440px) {
+    @media (max-device-height:440px), (max-device-width:440px) {
+      body[data-tab="3"] #view > .truma-page {
+        min-height:100%!important;
+        grid-template-rows:auto auto auto minmax(min-content,1fr)!important;
+      }
+      body[data-tab="3"] #view > .truma-page > .truma-equipo {
+        align-self:stretch!important;
+        align-content:space-evenly!important;
+        row-gap:3px!important;
+        --truma-phone-button:clamp(25px,7.8dvh,34px);
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo > h2 {
+        font-size:clamp(14px,4.35dvh,19px)!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .truma-primary-switch > button,
+      body[data-tab="3"] #view > .truma-page .truma-equipo :is(.mode,.truma-boost-group,.temperature-stepper) button {
+        min-height:var(--truma-phone-button)!important;height:var(--truma-phone-button)!important;
+        padding-block:0!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo:has(.temperature-stepper) {
+        grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .temperature-stepper {
+        grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;
+        gap:5px!important;width:100%!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .temperature-reading {
+        justify-self:center!important;min-width:0!important;text-align:center!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .temperature-reading > b {
+        font-size:clamp(20px,7dvh,31px)!important;line-height:1.04!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .temperature-reading > small {
+        font-size:clamp(11px,3.2dvh,14px)!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo:has(.temperature-stepper) > .mode button {
+        font-size:clamp(10px,3.15dvh,13px)!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .water-live-v267 {
+        font-size:clamp(10px,3.15dvh,13px)!important;line-height:1.1!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .truma-boost-group > :is(.row,.truma-boost-time) {
+        font-size:clamp(10px,3.2dvh,13px)!important;
+      }
+      body[data-tab="3"] #view > .truma-page .truma-equipo .truma-boost-group > .row > b {
+        font-size:inherit!important;
+      }
+      @media (max-width:720px) {
+        body[data-tab="3"] #view > .truma-page > .truma-readings {
+          display:grid!important;
+          grid-template-columns:repeat(4,minmax(0,1fr))!important;
+          grid-template-rows:minmax(34px,auto)!important;
+          gap:4px!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings > :is(.truma-reference,.panel) {
+          grid-area:auto!important;min-height:0!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings .truma-reference > img {
+          max-height:33px!important;
+        }
+        body[data-tab="3"] #view > .truma-page .truma-equipo .mode > button {
+          font-size:9px!important;
+          padding-inline:1px!important;column-gap:2px!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-equipo {
+          row-gap:2px!important;padding-block:2px!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-equipo:has(.water-live-v267) > .mode {
+          display:grid!important;
+          grid-template-columns:minmax(0,.84fr) minmax(0,1.32fr) minmax(0,.84fr)!important;
+        }
+      }
+      @media (max-height:390px) {
+        body[data-tab="3"] #view > .truma-page:is([data-truma-telemetry="stored"],[data-truma-telemetry="mixed"]) > .truma-equipo {
+          --truma-phone-button:25px;row-gap:1.5px!important;padding-block:1px!important;
+        }
+      }
+      @media (max-height:330px) {
+        body[data-tab="3"] #view > .truma-page {row-gap:2px!important;}
+        body[data-tab="3"] #view > .truma-page:is([data-truma-telemetry="stored"],[data-truma-telemetry="mixed"]) > .truma-equipo {
+          zoom:.86!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings {
+          grid-template-rows:minmax(28px,auto)!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings .truma-reference > img {
+          max-height:27px!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings .panel {
+          min-height:0!important;padding-block:0!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings .panel h3 {
+          font-size:9px!important;line-height:1!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-readings .panel .value {
+          font-size:15px!important;line-height:1!important;
+        }
+        body[data-tab="3"] #view > .truma-page .truma-equipo .truma-memory-meta {
+          font-size:10px!important;line-height:1.04!important;
+        }
+        body[data-tab="3"] #view > .truma-page > .truma-equipo {
+          --truma-phone-button:24px;row-gap:1px!important;padding-block:2px!important;
+        }
+        body[data-tab="3"] #view > .truma-page .truma-equipo .temperature-reading > b {
+          font-size:clamp(20px,6.6dvh,23px)!important;
+        }
+        body[data-tab="3"] #view > .truma-page .truma-equipo .water-live-v267 {
+          font-size:10px!important;
+        }
+      }
+    }
+  }
+}
+</style>
+<style id="truma-470-filas-aisladas">
 @layer truma470Rows {
   body[data-tab="3"] #view > .truma-page > .truma-equipo > h2 {
     grid-area:1/1!important;align-self:center!important;
