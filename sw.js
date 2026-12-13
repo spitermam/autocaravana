@@ -1,16 +1,16 @@
-const C='camper-v46911-20261212';
+const C='camper-v470-20261213';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
 const desktopSolarLed=new URL('./styles/solar-led-v438.css',self.location).href;
 const desktopGarage=new URL('./assets/garage-desktop-v437.webp',self.location).href;
-const airModule=new URL('./aire-gold.js?v=46911',self.location).href;
+const airModule=new URL('./aire-gold.js?v=470',self.location).href;
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[pages[0],'0af7380d2ef07942e7d0ec1de9bead1e89178786807edb3b255cef1199150201'],[airModule,'91ed3bae0e59bcf8e73ce76e7b14adf3b91d50a5afcb7442dc761026435963b7']]);
+const protectedAssets=new Map([[pages[0],'100725183fb20e0fba056bb3a851f4de873f938db415a3338bf52e98b7e4a5b5'],[airModule,'63ade7cf480d673a352fd468ce808bebaf0caeb3039199df5ac8a955a59fd0d9']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
