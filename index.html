@@ -1,4 +1,27 @@
-<!doctype html><html lang="es"><head><style id="truma-470-iphone-horizontal">
+<!doctype html><html lang="es"><head><style id="inicio-470-estimacion-bateria-horizontal">
+@layer inicio470EstimacionBateria {
+  @media (orientation:landscape) and (pointer:coarse) and (hover:none) and (max-width:1366px) {
+    /* Solo el mapa táctil: el renglón existe únicamente con una estimación válida. */
+    body[data-tab="0"] #view .s458phone:is([data-s458-profile="phone"],[data-s458-profile="tablet"]) .s458-map:has(> .s463-battery-time) > .s458-battery-meters {
+      translate:0 -3px!important;
+    }
+    body[data-tab="0"] #view .s458phone:is([data-s458-profile="phone"],[data-s458-profile="tablet"]) .s458-map:has(> .s463-battery-time) > .s458-battery-meters > .s458-trim {
+      height:97px!important;
+    }
+    body[data-tab="0"] #view .s458phone:is([data-s458-profile="phone"],[data-s458-profile="tablet"]) .s458-map:has(> .s463-battery-time) > .s458-battery-meters > .s458-trim-inner {
+      height:93px!important;
+    }
+    body[data-tab="0"] #view .s458phone:is([data-s458-profile="phone"],[data-s458-profile="tablet"]) .s458-map > .s463-battery-time {
+      translate:0 -5px!important;
+      fill:var(--gp-hue,#ffdc72)!important;
+    }
+    body[data-tab="0"] #view .s458phone:is([data-s458-profile="phone"],[data-s458-profile="tablet"]) .s458-map > .s463-battery-time > tspan {
+      fill:var(--gp-hue,#ffdc72)!important;
+    }
+  }
+}
+</style>
+<style id="truma-470-iphone-horizontal">
 @layer truma470PhoneLandscape {
   /* Pantalla táctil de teléfono en horizontal, no solo una ventana baja. */
   @media (orientation:landscape) and (hover:none) and (pointer:coarse) and (min-width:570px) and (max-width:970px) and (max-height:440px) {
