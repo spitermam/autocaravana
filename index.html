@@ -2516,8 +2516,93 @@ function spityClientId(role){
  const id=typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID().replace(/-/g,''):Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
  return 'spity-'+role+'-'+id;
 }
-let readSession=null,controlSession=null;let spityReadRenewalEpoch=0,spityReadReadySince=0;const key='camper-read-token';const saved=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};function forget(){readSession=null;spityHistoryResetTransport('read');flushSnapshot();try{localStorage.removeItem(key)}catch{}};function connect(token,remember=false){token=(token||'').trim();if(!token)return;readSession={token,remember};if(document.hidden)return;if(!window.mqtt){status='LIBRERÍA MQTT NO DISPONIBLE';refresh();return}if(client){spityHistoryResetTransport('read');let old=client;client=null;old.end(true)}Object.keys(data).forEach(k=>delete data[k]);Object.keys(stamp).forEach(k=>delete stamp[k]);solarState=undefined;status='CONECTANDO';refresh();let x=mqtt.connect('wss://mqtt.flespi.io:443',{username:token,password:'',clientId:spityClientId('read'),clean:true,protocolVersion:5,connectTimeout:15000,reconnectPeriod:5000,resubscribe:false});client=x;let readCloseReason=null,readStartup=null;x.on('disconnect',p=>{if(client===x)readCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(client!==x)return;readCloseReason=null;spityReadRenewalEpoch++;spityReadReadySince=Date.now();status='SUSCRIBIENDO';refresh();const topics=['camper2/#','truma/estado/#'];const results={},startup=[];readStartup=startup;for(const topic of topics){x.subscribe(topic,{qos:0},(err,g)=>{if(client!==x||!x.connected||readStartup!==startup)return;const grant=g&&g.find(y=>y.topic===topic);results[topic]=!err&&!!grant&&grant.qos<128;console.info('MQTT suscripción',topic,err?err.message:grant?.qos);if(Object.keys(results).length===topics.length){const failed=topics.filter(t=>!results[t]);status=failed.length?'ERROR: '+failed.join(', '):'MQTT CONECTADO';
- readStartup=null;
+// SOLAR only: a broker stamp at most 125 ms ahead may mature into a current observation.
+// It never becomes an ACK, and its original receipt is retained for conservative readback.
+const spitySolarClockSlack=125,spitySolarClockJump=20;
+let spitySolarReadGrantSince=Infinity,spitySolarControlGrantSince=Infinity;
+let spitySolarFutureFloor=0,spitySolarFutureValue,spitySolarDeferred=null,spitySolarDeferredTimer=null;
+function spitySolarDropDeferred(){
+ if(spitySolarDeferredTimer!==null)clearTimeout(spitySolarDeferredTimer);
+ spitySolarDeferredTimer=null;spitySolarDeferred=null;
+}
+function spitySolarInvalidateGate(){
+ spitySolarDropDeferred();solarControlObservedValue=undefined;
+ if(solarPending)solarPending.stateAt=null;
+}
+function spitySolarResetGate(){
+ spitySolarInvalidateGate();spitySolarFutureFloor=0;spitySolarFutureValue=undefined;
+ solarControlReadAt=0;solarControlReadClient=undefined;
+}
+function spitySolarPostGrants(x,at,now){
+ return client===x&&!!x?.connected&&status==='MQTT CONECTADO'&&controlDispatchLink()
+   &&Number.isFinite(at)&&Number.isFinite(spitySolarReadGrantSince)&&Number.isFinite(spitySolarControlGrantSince)
+   &&now>=Math.max(spitySolarReadGrantSince,spitySolarControlGrantSince)
+   &&at>=Math.max(spityReadReadySince,controlReadbackSince,spitySolarReadGrantSince,spitySolarControlGrantSince)
+   &&now-at<65000;
+}
+function spitySolarConflict(at,value){
+ const floor=Math.max(spitySolarFutureFloor,solarControlReadAt);
+ if(at!==floor)return;
+ const prior=at===spitySolarFutureFloor?spitySolarFutureValue:solarControlObservedValue;
+ if(prior!==value){
+   spitySolarFutureFloor=at;spitySolarFutureValue=undefined;spitySolarInvalidateGate();
+   const old=chipReadEvidence.solar;
+   if(old?.session===client&&old.at===at)chipReadEvidence.solar={session:client,at,value:undefined};
+   scheduleMQTTPaint();
+ }
+}
+function spitySolarMature(q,accept){
+ if(spitySolarDeferred!==q)return;
+ spitySolarDeferredTimer=null;
+ const now=Date.now(),mono=performance.now(),e=mono-q.mono,w=now-q.wall;
+ if(client!==q.client||ctl!==q.control||spityReadRenewalEpoch!==q.readEpoch||spityRenewalEpoch!==q.epoch
+   ||spitySolarReadGrantSince!==q.readGrant||spitySolarControlGrantSince!==q.controlGrant
+   ||!spitySolarPostGrants(q.client,q.at,now)||q.at!==spitySolarFutureFloor||q.value!==spitySolarFutureValue
+   ||!Number.isFinite(e)||e<0||w<0||Math.abs(e-w)>spitySolarClockJump||e>=2000){
+   spitySolarInvalidateGate();scheduleMQTTPaint();return;
+ }
+ const delay=Math.max(q.at-now,q.at-q.wall-e);
+ if(delay>0){spitySolarDeferredTimer=setTimeout(()=>spitySolarMature(q,accept),Math.max(1,Math.ceil(delay)));return;}
+ spitySolarDropDeferred();
+ accept('camper2/m5stack/estado_v2',q.value,q.packet,now,q);
+}
+function spitySolarReceiveAhead(k,v,p,x,startup,accept){
+ if(k!=='camper2/m5stack/estado_v2')return false;
+ const now=Date.now(),mono=performance.now(),at=packetTimestamp(p,now,spitySolarClockSlack);
+ const value=v.toString().trim().toUpperCase(),valid=['ON','OFF'].includes(value);
+ if(startup)return true; // No Solar control from a frame delivered before both reading grants.
+ if(!valid||p?.retain||p?.dup||at===null){
+   if(spitySolarDeferred||(!p?.retain&&!p?.dup&&(!valid||at===null))){spitySolarInvalidateGate();scheduleMQTTPaint();}
+   return false; // Preserve original non-authoritative handling.
+ }
+ if(at<=spitySolarFutureFloor||at<=solarControlReadAt){
+   if(at===Math.max(spitySolarFutureFloor,solarControlReadAt))spitySolarConflict(at,value);
+   return true; // No same-stamp frame can upgrade a matured or cancelled tolerant receipt.
+ }
+ if(at<=now){
+   if(spitySolarDeferred){spitySolarInvalidateGate();scheduleMQTTPaint();}
+   return false; // Strict native path, unchanged freshness/ACK rules.
+ }
+ if(!spitySolarPostGrants(x,at,now))return true;
+ spitySolarInvalidateGate();spitySolarFutureFloor=at;spitySolarFutureValue=value;
+ const order=solarPending,guard=orderGuard('solar');
+ const q={at,value,wall:now,mono,client:x,control:ctl,readEpoch:spityReadRenewalEpoch,epoch:spityRenewalEpoch,
+   readGrant:spitySolarReadGrantSince,controlGrant:spitySolarControlGrantSince,
+   order,guardId:guard?.id,packet:{retain:false,dup:false,properties:{userProperties:{timestamp:Array.isArray(p?.properties?.userProperties?.timestamp)?p.properties.userProperties.timestamp[0]:p?.properties?.userProperties?.timestamp}}}};
+ spitySolarDeferred=q;scheduleMQTTPaint();
+ spitySolarDeferredTimer=setTimeout(()=>spitySolarMature(q,accept),Math.max(1,at-now));
+ return true;
+}
+function spitySolarMatureReadback(g,dated,p,q){
+ const o=solarPending;
+ if(!o||q.order!==o||!g?.id||q.guardId!==g.id||o.guard?.id!==g.id||!Number.isFinite(o.sentMono))return false;
+ const margin=spitySolarClockSlack,wall=q.wall-o.sentAt,mono=q.mono-o.sentMono;
+ return Math.abs(wall-mono)<=spitySolarClockJump&&wall>=margin&&mono>=margin
+   &&q.wall>=g.at+margin&&dated>=Math.max(o.sentAt,g.at)+margin&&readbackEligible(g,dated,p);
+}
+
+let readSession=null,controlSession=null;let spityReadRenewalEpoch=0,spityReadReadySince=0;const key='camper-read-token';const saved=()=>{try{return localStorage.getItem(key)||''}catch{return ''}};function forget(){readSession=null;spityHistoryResetTransport('read');flushSnapshot();try{localStorage.removeItem(key)}catch{}};function connect(token,remember=false){token=(token||'').trim();if(!token)return;readSession={token,remember};if(document.hidden)return;if(!window.mqtt){status='LIBRERÍA MQTT NO DISPONIBLE';refresh();return}if(client){spityHistoryResetTransport('read');let old=client;client=null;old.end(true)}Object.keys(data).forEach(k=>delete data[k]);Object.keys(stamp).forEach(k=>delete stamp[k]);solarState=undefined;status='CONECTANDO';refresh();let x=mqtt.connect('wss://mqtt.flespi.io:443',{username:token,password:'',clientId:spityClientId('read'),clean:true,protocolVersion:5,connectTimeout:15000,reconnectPeriod:5000,resubscribe:false});client=x;let readCloseReason=null,readStartup=null;x.on('disconnect',p=>{if(client===x)readCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(client!==x)return;readCloseReason=null;spityReadRenewalEpoch++;spitySolarReadGrantSince=Infinity;spitySolarResetGate();spityReadReadySince=Date.now();status='SUSCRIBIENDO';refresh();const topics=['camper2/#','truma/estado/#'];const results={},startup=[];readStartup=startup;for(const topic of topics){x.subscribe(topic,{qos:0},(err,g)=>{if(client!==x||!x.connected||readStartup!==startup)return;const grant=g&&g.find(y=>y.topic===topic);results[topic]=!err&&!!grant&&grant.qos<128;console.info('MQTT suscripción',topic,err?err.message:grant?.qos);if(Object.keys(results).length===topics.length){const failed=topics.filter(t=>!results[t]);status=failed.length?'ERROR: '+failed.join(', '):'MQTT CONECTADO';
+ readStartup=null;spitySolarReadGrantSince=failed.length?Infinity:Date.now();
  if(!failed.length)for(const [k,v,p,received] of startup)acceptReadMessage(k,v,p,received);
  if(!failed.length&&remember){try{localStorage.setItem(key,token)}catch{}}refresh()}})}});
 // A frame straddling Madrid midnight waits for that day, not the prior ledger.
@@ -2536,7 +2621,7 @@ function drainDeferredSolar(){
    else deferredSolar.clear();
  }
 }
-function acceptReadMessage(k,v,p,now=Date.now()){
+function acceptReadMessage(k,v,p,now=Date.now(),solarWitness=null){
  const value=v.toString(),dated=packetTimestamp(p,now,readSlack(k)),at=dated??now;
  if(observeChipReadOnly(k,value,dated,p,x,now))scheduleMQTTPaint();
  if(k.startsWith(trumaViewPrefix)&&client===x&&status==='MQTT CONECTADO'&&!document.hidden&&trumaObserveView(k.slice(trumaViewPrefix.length),value,dated,p,'read',x,spityReadReadySince,now))scheduleMQTTPaint();
@@ -2603,7 +2688,8 @@ function acceptReadMessage(k,v,p,now=Date.now()){
  if(k==='camper2/m5stack/estado_v2'){
    solarState=value.trim().toUpperCase();solarRetained=!!p.retain;
    const g=orderGuard('solar');
-   const solarCredible=status==='MQTT CONECTADO'&&dated>=spityReadReadySince&&['ON','OFF'].includes(solarState)&&freshControlObservation(dated,p);
+   const solarCredible=spitySolarPostGrants(x,dated,now)&&['ON','OFF'].includes(solarState)&&freshControlObservation(dated,p)
+     &&(solarWitness?dated===spitySolarFutureFloor&&solarWitness.value===solarState:dated>spitySolarFutureFloor);
    if(solarCredible&&solarControlReadClient===x&&dated===solarControlReadAt&&solarControlObservedValue!==solarState){
      solarControlObservedValue=undefined; // Same-stamp contradiction: keep the floor, no third copy restores it.
      if(solarPending)solarPending.stateAt=null;
@@ -2612,7 +2698,8 @@ function acceptReadMessage(k,v,p,now=Date.now()){
    const stateValid=solarCredible
     &&(solarControlReadClient!==x||dated>solarControlReadAt||(dated===solarControlReadAt&&solarControlObservedValue===solarState));
    if(stateValid){solarControlReadAt=dated;solarControlObservedValue=solarState;solarControlReadClient=x;}
-   if(stateValid&&readbackEligible(g,dated,p)){
+   if(stateValid&&solarPending&&solarState!==solarPending.value)solarPending.stateAt=null;
+   if(stateValid&&(solarWitness?spitySolarMatureReadback(g,dated,p,solarWitness):readbackEligible(g,dated,p))){
      if(solarPending){
        solarPending.stateAt=solarState===solarPending.value?dated:null;
        if(finishSolarOrder(solarPending))refresh();
@@ -2624,13 +2711,14 @@ function acceptReadMessage(k,v,p,now=Date.now()){
 }
 x.on('message',(k,v,p)=>{
  if(client!==x||document.hidden)return;
+ if(spitySolarReceiveAhead(k,v,p,x,!!readStartup,acceptReadMessage))return;
  if(readStartup&&!p.retain&&cacheTopics.has(k)){
    // MQTT allows delivery before SUBACK. Stage a bounded batch until both grants succeed.
    if(readStartup.length<64&&v.length<=4096)readStartup.push([k,v,p,Date.now()]);
    return;
  }
  acceptReadMessage(k,v,p);
-});x.on('reconnect',()=>{if(client===x){status='RECONECTANDO';refresh()}});x.on('close',()=>{if(client===x){readStartup=null;deferredSolar.clear();if(deferredSolarTimer!==null){clearTimeout(deferredSolarTimer);deferredSolarTimer=null}spityHistoryTransportClose('read',readCloseReason);readCloseReason=null;solarState=undefined;solarControlReadClient=undefined;
+});x.on('reconnect',()=>{if(client===x){status='RECONECTANDO';refresh()}});x.on('close',()=>{if(client===x){readStartup=null;spitySolarReadGrantSince=Infinity;spitySolarResetGate();deferredSolar.clear();if(deferredSolarTimer!==null){clearTimeout(deferredSolarTimer);deferredSolarTimer=null}spityHistoryTransportClose('read',readCloseReason);readCloseReason=null;solarState=undefined;solarControlReadClient=undefined;
  if(solarPending){solarPending=null;solarControlInterrupted=true;solarNotice='Conexión de lectura perdida · ejecución no confirmada (Solar)';}
  status='SIN CONEXIÓN';Object.keys(stamp).forEach(k=>delete stamp[k]);refresh()}});x.on('error',()=>{if(client===x){status='ERROR MQTT';refresh()}})}
 setInterval(()=>{if(!document.hidden){recoverMQTTAfterIdle();refresh()}},2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
@@ -2695,7 +2783,7 @@ function queueFreshControl(){
    startControl(request.token,request.remember,true);
  },delay);
 }
-function stopControl(){cancelControlRetry();controlRetryCount=0;controlInterrupted=false;solarControlInterrupted=false;spityHistoryResetTransport('control');controlSession=null;lateTruma=null;trumaRetained=undefined;solarPending=null;solarNotice='';let x=ctl;ctl=null;ready=false;pending=null;live={};ctlStatus='CONTROL DESCONECTADO';if(x){controlGateDisposers.get(x)?.();x.end(true);}refresh()}
+function stopControl(){spitySolarControlGrantSince=Infinity;spitySolarResetGate();cancelControlRetry();controlRetryCount=0;controlInterrupted=false;solarControlInterrupted=false;spityHistoryResetTransport('control');controlSession=null;lateTruma=null;trumaRetained=undefined;solarPending=null;solarNotice='';let x=ctl;ctl=null;ready=false;pending=null;live={};ctlStatus='CONTROL DESCONECTADO';if(x){controlGateDisposers.get(x)?.();x.end(true);}refresh()}
 const controlKey='camper-control-token';
 function savedControl(){try{return localStorage.getItem(controlKey)||''}catch{return ''}}
 let controlRememberGeneration=0;
@@ -2734,7 +2822,7 @@ function repaintWhenGateMatures(){
    scheduleMQTTPaint();repaintWhenGateMatures();
  },Math.max(1,next-now)):null;
 }
-x.on('disconnect',p=>{if(ctl===x)controlCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(ctl!==x)return;controlCloseReason=null;clearControlGate();subscribedSince=Date.now();controlReadbackSince=subscribedSince;x.subscribe('truma/estado/#',{qos:0},(e,g)=>{if(ctl!==x||!x.connected)return;ready=!e&&!!g?.length&&g[0].qos<128;ctlStatus=ready?'CONTROL CONECTADO':'ERROR SUSCRIPCIÓN CONTROL';if(ready){controlRetryCount=0;if(!controlInterrupted)notice='';}if(ready&&remember&&rememberGeneration===controlRememberGeneration){try{localStorage.setItem(controlKey,token)}catch{ctlStatus+=' · NO SE PUDO GUARDAR TOKEN'}}refresh()})});x.on('message',(k,v,p)=>{if(ctl!==x||!k.startsWith('truma/estado/'))return;let name=k.slice('truma/estado/'.length);if(p.retain){if(name==='m5stack')trumaRetained=v.toString().trim().toUpperCase();refresh();return;}const now=Date.now(),dated=packetTimestamp(p,now),value=v.toString();
+x.on('disconnect',p=>{if(ctl===x)controlCloseReason=p?.reasonCode??null});x.on('connect',()=>{if(ctl!==x)return;controlCloseReason=null;clearControlGate();spitySolarControlGrantSince=Infinity;spitySolarResetGate();subscribedSince=Date.now();controlReadbackSince=subscribedSince;x.subscribe('truma/estado/#',{qos:0},(e,g)=>{if(ctl!==x||!x.connected)return;ready=!e&&!!g?.length&&g[0].qos<128;spitySolarControlGrantSince=ready?Date.now():Infinity;ctlStatus=ready?'CONTROL CONECTADO':'ERROR SUSCRIPCIÓN CONTROL';if(ready){controlRetryCount=0;if(!controlInterrupted)notice='';}if(ready&&remember&&rememberGeneration===controlRememberGeneration){try{localStorage.setItem(controlKey,token)}catch{ctlStatus+=' · NO SE PUDO GUARDAR TOKEN'}}refresh()})});x.on('message',(k,v,p)=>{if(ctl!==x||!k.startsWith('truma/estado/'))return;let name=k.slice('truma/estado/'.length);if(p.retain){if(name==='m5stack')trumaRetained=v.toString().trim().toUpperCase();refresh();return;}const now=Date.now(),dated=packetTimestamp(p,now),value=v.toString();
  if(ready&&x.connected&&!document.hidden&&trumaObserveView(name,value,dated,p,'control',x,controlReadbackSince,now))scheduleMQTTPaint();
  const floor=Math.max(subscribedSince,live[name]?.at||0,snapshot[k]?.at||0,gate[name]?.at||0);
  if(['conexion','m5stack','seguridad'].includes(name)){
@@ -2786,7 +2874,7 @@ x.on('disconnect',p=>{if(ctl===x)controlCloseReason=p?.reasonCode??null});x.on('
  // Detach first so callbacks from forced disposal cannot close a new order/client.
  controlInterrupted=controlInterrupted||Boolean(pending||lateTruma);
  solarControlInterrupted=solarControlInterrupted||Boolean(solarPending);
- ctl=null;ready=false;clearControlGate();pending=null;lateTruma=null;live={};trumaRetained=undefined;solarPending=null;
+ spitySolarControlGrantSince=Infinity;spitySolarResetGate();ctl=null;ready=false;clearControlGate();pending=null;lateTruma=null;live={};trumaRetained=undefined;solarPending=null;
  ctlStatus='CONTROL DESCONECTADO';
  notice=controlInterrupted?'Conexión perdida · ejecución no confirmada':'Conexión perdida: verifica el estado';
  solarNotice=solarControlInterrupted?'Conexión perdida · ejecución no confirmada (Solar)':'Conexión de control perdida';
@@ -2960,6 +3048,7 @@ function rejectExpiredIntent(role){
 let spityRenewalEpoch=0,spityCloseRenewal=null;
 function invalidateRecoveredDialog(){spityRenewalEpoch++;spityCloseRenewal?.();}
 window.addEventListener('offline',invalidateRecoveredDialog);
+window.addEventListener('offline',()=>{spitySolarInvalidateGate();scheduleMQTTPaint();});
 window.addEventListener('pagehide',invalidateRecoveredDialog);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)invalidateRecoveredDialog()});
 function askRecoveredIntent(key,value){
@@ -3064,13 +3153,14 @@ function chipPresentation(k){
 function chipState(k){
  if(k!=='solar')return ready&&ctl?.connected?(actual('m5stack')??trumaRetained):undefined;
  const now=Date.now();
- return controlDispatchLink()&&status==='MQTT CONECTADO'&&client?.connected&&client===solarControlReadClient&&
-   Number.isFinite(solarControlReadAt)&&solarControlReadAt>=Math.max(controlReadbackSince,spityReadReadySince)&&
+ return controlDispatchLink()&&status==='MQTT CONECTADO'&&client?.connected&&client===solarControlReadClient&&!spitySolarDeferred&&
+   Number.isFinite(solarControlReadAt)&&solarControlReadAt>=Math.max(controlReadbackSince,spityReadReadySince,spitySolarReadGrantSince,spitySolarControlGrantSince,spitySolarFutureFloor)&&
    solarControlReadAt<=now&&now-solarControlReadAt<65000&&['ON','OFF'].includes(solarControlObservedValue)?solarControlObservedValue:undefined;
 }
 function chipLabel(k){const {value:v,suffix}=chipPresentation(k);return `<span class="chip-state ${v==='ON'?'chip-on':v==='OFF'?'chip-off':'chip-unknown'}">● ${v==='ON'?'ACTIVO':v==='OFF'?'EN ESPERA':'SIN CONFIRMACIÓN'}${suffix}</span>`}
 function finishSolarOrder(order){
- if(solarPending!==order||!order.brokerAccepted||!ready||!ctl?.connected||!client?.connected||!Number.isFinite(order.stateAt)||Date.now()-order.stateAt>=65000)return false;
+ if(solarPending!==order||!order.brokerAccepted||!ready||!ctl?.connected||!client?.connected||!Number.isFinite(order.stateAt)||Date.now()-order.stateAt>=65000
+    ||orderGuard('solar')?.id!==order.guard?.id||chipState('solar')!==order.value||solarControlReadAt!==order.stateAt)return false;
  releaseOrderGuard('solar',order.guard);solarPending=null;solarNotice='Estado Solar coincidente observado · ejecución no confirmada';return true;
 }
 async function sendSolarCommand(v){
@@ -3085,7 +3175,7 @@ async function sendSolarCommand(v){
    releaseOrderGuard('solar',guard);rejectExpiredIntent('solar');return;
  }
  spityExpiredIntent.delete('solar');
- solarControlInterrupted=false;const sentAt=Date.now();solarPending={value:v,sentAt,guard,until:sentAt+90000};
+ solarControlInterrupted=false;const sentAt=Date.now();solarPending={value:v,sentAt,sentMono:performance.now(),guard,until:sentAt+90000};
  const order=solarPending,x=ctl;solarNotice='Enviando orden Solar · esperando acuse MQTT';
  try{x.publish('camper2/m5stack/control',v,{qos:1,retain:false},(e,ack)=>{
   if(solarPending!==order||ctl!==x)return;
@@ -4403,7 +4493,7 @@ function recoverMQTTAfterIdle(now=Date.now()){
 let mqttSuspended=false;
 function suspendMQTT(){
  if(mqttSuspended)return;
- mqttSuspended=true;cancelControlRetry();flushSnapshot();
+ mqttSuspended=true;spitySolarReadGrantSince=Infinity;spitySolarControlGrantSince=Infinity;spitySolarResetGate();cancelControlRetry();flushSnapshot();
  if(pending||lateTruma){controlInterrupted=true;notice='Control en pausa · ejecución no confirmada';}
  if(solarPending){solarControlInterrupted=true;solarNotice='Control en pausa · ejecución no confirmada (Solar)';}
  const beforeRead=client,beforeControl=ctl;
