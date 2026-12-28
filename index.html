@@ -4052,9 +4052,17 @@ function sgHistory(){
   const openingPrior=String(solarYearOpening.year)<y;
   const priorWh=prior.filter(d=>!openingPrior||d>solarYearOpening.through).reduce((a,d)=>a+solarDayWh(d),openingPrior?solarYearOpening.wh:0);
   const total=Number.isFinite(year)||prior.length||openingPrior?(year??0)+priorWh:null;
-  const closed=days.filter(d=>d<today&&sgKnown(d)).map(d=>solarDayWh(d));
-  const record=closed.length?Math.max(...closed):null;
-  return {today:todayKnown?solarDayWh(today):null,month,year,total,record,average:closed.length?closed.reduce((a,b)=>a+b,0)/closed.length:null,n:closed.length};
+  // Legacy maxima and zero masks have no final-of-day provenance. Neither a
+  // prior date nor all four zero bits certifies a complete daily measurement.
+  // Keep the period totals and original ledger untouched; never mix the fixed
+  // opening reference with incomplete local rows to calculate averages.
+  const localClosed=days.filter(d=>{
+    if(d>=today||!Number.isFinite(+new Date(d+'T12:00:00Z'))||new Date(d+'T12:00:00Z').toISOString().slice(0,10)!==d)return false;
+    const valid=v=>Array.isArray(v)&&[4,5].includes(v.length)&&v.slice(0,4).every(n=>Number.isFinite(n)&&n>=0)&&(v.length===4||Number.isInteger(v[4])&&v[4]>=0&&v[4]<=15);
+    if(valid(solarDays.get(d))||solarKnownDays.has(d))return true;
+    try{return valid(JSON.parse(localStorage.getItem(solarDayPrefix+d)))}catch{return false}
+  }).length;
+  return {today:todayKnown?solarDayWh(today):null,month,year,total,record:null,average:null,n:0,localClosed};
 }
 // R2 LAB: diagnose only the original daily solar ledger on an explicit click. Never write it.
 function spitySolarHistoryAudit(){
@@ -4066,7 +4074,8 @@ function spitySolarHistoryAudit(){
  const pre=document.createElement('pre');pre.textContent='Leyendo registros…';
  const hashLine=document.createElement('p');hashLine.textContent='Huella de registros válidos: pendiente';
  const close=document.createElement('button');close.type='button';close.textContent='Cerrar';close.addEventListener('click',()=>dlg.close());
- dlg.append(title,info,context,pre,hashLine,close);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ const recover=document.createElement('button');recover.type='button';recover.textContent='Recuperación local';recover.addEventListener('click',()=>{dlg.close();spitySolarRecoveryPanel()});
+ dlg.append(title,info,context,pre,hashLine,recover,close);document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});
  try{dlg.showModal()}catch{dlg.remove();return}
  const prefix=solarDayPrefix,validDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(+new Date(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
  const persisted=[],invalid=[],memory=[];let denied=false;
@@ -4093,6 +4102,129 @@ function spitySolarHistoryAudit(){
  if(!globalThis.crypto?.subtle){hashLine.textContent='Huella no disponible en este contexto';return}
  crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(persisted))).then(b=>{if(dlg.isConnected)hashLine.textContent='SHA-256 filas persistidas válidas: '+Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')}).catch(()=>{if(dlg.isConnected)hashLine.textContent='Huella no disponible'});
 }
+const spitySolarRecovery=(()=>{
+ "use strict";
+ const ORIG="camper-solar-day:",REC="camper-solar-recovery-v1:",REV="camper-solar-recovery-revoke-v1:";
+ const okDay=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(+new Date(d+"T12:00:00Z"))&&new Date(d+"T12:00:00Z").toISOString().slice(0,10)===d;
+ const context=()=>((navigator.standalone===true||matchMedia("(display-mode:standalone)").matches)?"app en pantalla de inicio":"navegador");
+ const exactKeys=(o,keys)=>!!o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).sort().join("|")===keys.slice().sort().join("|");
+ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),n=>n.toString(16).padStart(2,"0")).join("");
+ const hashOK=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
+ function value(raw){
+  if(typeof raw!=="string"||raw.length>200)throw Error("Fila no válida");
+  const v=JSON.parse(raw);
+  if(!Array.isArray(v)||![4,5].includes(v.length)||!v.slice(0,4).every(n=>Number.isFinite(n)&&n>=0)||(v.length===5&&(!Number.isInteger(v[4])||v[4]<0||v[4]>15)))throw Error("Fila no válida");
+  const sum=Math.max(v[0]+v[1]+v[2],v[3]);if(!Number.isFinite(sum))throw Error("Valor no válido");return sum;
+ }
+ function rows(a){
+  if(!Array.isArray(a)||a.length>4000)throw Error("Serie no válida");
+  const seen=new Set(),r=[];
+  for(const entry of a){if(!Array.isArray(entry)||entry.length!==2||!okDay(entry[0])||seen.has(entry[0]))throw Error("Fecha no válida o duplicada");value(entry[1]);seen.add(entry[0]);r.push([entry[0],entry[1]])}
+  r.sort((a,b)=>a[0].localeCompare(b[0]));return r;
+ }
+ function original(){
+  const raw=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(typeof k==="string"&&k.startsWith(ORIG))raw.push([k.slice(ORIG.length),localStorage.getItem(k)])}return rows(raw);
+ }
+ function canonical(o){return JSON.stringify(o)}
+ async function validate(input){
+  if(typeof input!=="string"||input.length>2000000)throw Error("Copia no válida");
+  const m=JSON.parse(input);
+  if(!exactKeys(m,["version","source","destination","selected"])||m.version!==1)throw Error("Versión no válida");
+  for(const [b,c] of [[m.source,"navegador"],[m.destination,"app en pantalla de inicio"]]){
+   if(!exactKeys(b,["context","rows","sha256"])||b.context!==c||!hashOK(b.sha256))throw Error("Contexto o huella no válidos");
+   b.rows=rows(b.rows);if(await digest(canonical(b.rows))!==b.sha256)throw Error("Huella de respaldo incorrecta");
+  }
+  if(!Array.isArray(m.selected)||m.selected.length!==2||new Set(m.selected).size!==2||!m.selected.every(okDay))throw Error("Se requieren exactamente dos fechas distintas");
+  const source=new Map(m.source.rows),dest=new Map(m.destination.rows);m.selected=m.selected.slice().sort();
+  const picked=m.selected.map(d=>{const r=source.get(d);if(!r||value(r)<=0)throw Error("Fila positiva original no localizada");if(dest.has(d)&&dest.get(d)!==r)throw Error("Conflicto en respaldo de destino: "+d);return [d,r]});
+  const body=canonical({version:1,source:{context:m.source.context,rows:m.source.rows,sha256:m.source.sha256},destination:{context:m.destination.context,rows:m.destination.rows,sha256:m.destination.sha256},selected:m.selected});
+  return {body,id:await digest(body),picked,destination:canonical(m.destination.rows),sourceHash:m.source.sha256,destHash:m.destination.sha256};
+ }
+ async function manifests(){
+  const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(typeof k==="string"&&k.startsWith(REC))keys.push(k)}
+  if(keys.length>64)throw Error("Demasiadas recuperaciones: detener");
+  const active=[];
+  for(const k of keys){const id=k.slice(REC.length);if(!hashOK(id))throw Error("Identificador de recuperación inválido");const body=localStorage.getItem(k);const checked=await validate(body);if(checked.id!==id||checked.body!==body)throw Error("Recuperación dañada");
+   const rev=localStorage.getItem(REV+id);if(rev!==null&&rev!==id)throw Error("Revocación dañada");if(rev===null)active.push(checked);
+  }return active;
+ }
+ async function preflight(input,today){
+  if(context()!=="app en pantalla de inicio")throw Error("Abrir desde AUTOCARAVANA instalada");
+  if(!okDay(today))throw Error("Fecha local no válida");
+  const p=await validate(input),existing=localStorage.getItem(REC+p.id);
+  if(existing!==null&&existing!==p.body)throw Error("Copia conflictiva");
+  if(localStorage.getItem(REV+p.id)!==null)throw Error("Esta recuperación está revocada");
+  if(p.picked.some(([d])=>d>=today))throw Error("Solo fechas previas");
+  const current=canonical(original());if(current!==p.destination)throw Error("Los originales de destino cambiaron; rehacer respaldo");
+  const active=await manifests(),represented=new Map(JSON.parse(current));for(const q of active)for(const [d,raw] of q.picked){if(p.picked.some(x=>x[0]===d&&x[1]!==raw))throw Error("Otra recuperación en conflicto: "+d);if(!represented.has(d))represented.set(d,raw)}
+  p.alreadyRepresented=p.picked.every(([d,raw])=>represented.get(d)===raw);
+  if(canonical(original())!==p.destination)throw Error("Los originales de destino cambiaron durante la comprobación");
+  return p;
+ }
+ async function commit(input,expected,today){
+  const p=await preflight(input,today);
+  if(p.id!==expected)throw Error("El plan cambió");
+  // One content-addressed key; original rows and period totals are never written.
+  const key=REC+p.id,prior=localStorage.getItem(key);
+  if(prior!==null&&prior!==p.body)throw Error("Copia conflictiva");
+  if(localStorage.getItem(REV+p.id)!==null||canonical(original())!==p.destination)throw Error("Estado cambiado: detener");
+  if(prior===null&&p.alreadyRepresented)return {id:p.id,already:true};
+  if(prior===null)localStorage.setItem(key,p.body);
+  if(localStorage.getItem(key)!==p.body)throw Error("No se pudo verificar respaldo");
+  return {id:p.id,already:prior!==null};
+ }
+ async function observe(){
+  const active=await manifests(),base=new Map(original()),all=new Map(),conflicts=new Set();
+  for(const p of active)for(const [d,raw] of p.picked){if(base.has(d)&&base.get(d)!==raw||all.has(d)&&all.get(d)!==raw)conflicts.add(d);else all.set(d,raw)}
+  const recovered=[...all].filter(([d])=>!conflicts.has(d)).sort((a,b)=>a[0].localeCompare(b[0]));
+  const values=recovered.map(([,raw])=>value(raw));
+  return {rows:recovered,conflicts:[...conflicts].sort(),maximum:values.length?Math.max(...values):null,mean:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,active:active.map(p=>p.id)};
+ }
+ async function revoke(id,expected){
+  if(context()!=="app en pantalla de inicio"||!hashOK(id)||id!==expected)throw Error("Revocación sin confirmar");
+  const body=localStorage.getItem(REC+id),p=await validate(body);if(p.id!==id||p.body!==body)throw Error("No se verifica recuperación");
+  const key=REV+id,prior=localStorage.getItem(key);if(prior!==null&&prior!==id)throw Error("Conflicto de revocación");
+  if(localStorage.getItem(REC+id)!==body)throw Error("Copia cambió");
+  if(prior===null)localStorage.setItem(key,id);
+  if(localStorage.getItem(key)!==id)throw Error("Revocación no verificada");
+ }
+ async function exportOriginal(){const r=original();return {context:context(),rows:r,sha256:await digest(canonical(r))}}
+ return {preflight,commit,observe,revoke,exportOriginal};
+})();
+function spitySolarRecoveryPanel(){
+ if(document.getElementById("spity-solar-recovery"))return;
+ const dlg=document.createElement("dialog");dlg.id="spity-solar-recovery";const elem=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+ const title=elem("h2","Recuperación local de históricos");
+ const info=elem("p","Solo copias locales. No se modifican los registros originales, acumulados ni conexiones. Los registros recuperados no prueban días completos.");
+ const summary=elem("pre","Comprobando recuperaciones guardadas…");
+ const input=document.createElement("textarea");input.rows=5;input.placeholder="Pega el manifiesto privado de recuperación";input.setAttribute("aria-label","Manifiesto privado");input.setAttribute("autocomplete","off");input.setAttribute("spellcheck","false");
+ const preview=elem("button","Comprobar copia");preview.type="button";
+ const confirmBox=document.createElement("input");confirmBox.type="checkbox";confirmBox.disabled=true;
+ const label=elem("label");label.append(confirmBox,document.createTextNode(" Confirmo las filas exactas y autorizo guardar la copia separada."));
+ const apply=elem("button","Guardar recuperación local");apply.type="button";apply.disabled=true;
+ const result=elem("pre","Todavía no se ha escrito nada.");
+ const exportButton=elem("button","Ver respaldo original");exportButton.type="button";
+ const exported=document.createElement("textarea");exported.readOnly=true;exported.rows=4;exported.hidden=true;exported.setAttribute("aria-label","Copia privada de registros originales");
+ const revokeDetails=elem("details"),revokeTitle=elem("summary","Reversión de una copia (solo con autorización)");
+ const revokeInput=document.createElement("input");revokeInput.type="text";revokeInput.placeholder="ID exacto de la recuperación";revokeInput.setAttribute("aria-label","ID de recuperación a revocar");revokeInput.setAttribute("autocomplete","off");
+ const revokeCheck=document.createElement("input");revokeCheck.type="checkbox";const revokeLabel=elem("label");revokeLabel.append(revokeCheck,document.createTextNode(" Autorizo revocar esta copia; se conservará íntegra."));
+ const revokeButton=elem("button","Revocar recuperación");revokeButton.type="button";revokeButton.disabled=true;const revokeResult=elem("pre");revokeDetails.append(revokeTitle,revokeInput,revokeLabel,revokeButton,revokeResult);
+ const close=elem("button","Cerrar");close.type="button";
+ let plan=null,busy=false;
+ const reset=()=>{plan=null;confirmBox.checked=false;confirmBox.disabled=true;apply.disabled=true};
+ const update=async()=>{try{const a=await spitySolarRecovery.observe();summary.textContent="Registros positivos recuperados: "+a.rows.length+"\n"+a.rows.map(x=>x[0]+" "+x[1]).join("\n")+"\nMáximo observado: "+(a.maximum===null?"—":String(a.maximum)+" Wh")+"\nMedia de estos registros: "+(a.mean===null?"—":String(a.mean)+" Wh")+"\nDías completos: sin acreditar"+(a.conflicts.length?"\nFechas en conflicto excluidas: "+a.conflicts.join(", "):"")+(a.active.length?"\nCopias activas: "+a.active.join(", "):"")}catch(e){summary.textContent="Recuperación no verificable: "+e.message}};
+ input.addEventListener("input",()=>{reset();result.textContent="Entrada modificada. Comprueba de nuevo."});
+ confirmBox.addEventListener("change",()=>{apply.disabled=!plan||!confirmBox.checked||busy});
+ preview.addEventListener("click",async()=>{if(busy)return;busy=true;reset();preview.disabled=true;const originalInput=input.value;try{const p=await spitySolarRecovery.preflight(originalInput,solarDateKey(new Date()));if(input.value!==originalInput)throw Error("La copia cambió");plan={id:p.id,input:originalInput};result.textContent="Plan verificado, sin escritura.\n"+p.picked.map(x=>x[0]+" "+x[1]).join("\n")+"\nHuella origen: "+p.sourceHash+"\nHuella destino: "+p.destHash+"\nID recuperación: "+p.id+"\nNo se alterarán las filas originales."+(p.alreadyRepresented?"\nYa representado: no se duplicará.":"");confirmBox.disabled=false}catch(e){reset();result.textContent="DETENIDO · "+e.message}finally{busy=false;preview.disabled=false;apply.disabled=!plan||!confirmBox.checked}});
+ apply.addEventListener("click",async()=>{if(busy||!plan||!confirmBox.checked||input.value!==plan.input)return;busy=true;apply.disabled=true;preview.disabled=true;input.disabled=true;const chosen=plan;reset();try{const r=await spitySolarRecovery.commit(chosen.input,chosen.id,solarDateKey(new Date()));result.textContent=(r.already?"Ya representado; sin duplicados.":"Copia separada guardada y verificada.")+"\nID: "+r.id+"\nOriginales y acumulados intactos.";await update()}catch(e){result.textContent="DETENIDO · "+e.message+"\nNo borrar ninguna fila."}finally{busy=false;preview.disabled=false;input.disabled=false}});
+ exportButton.addEventListener("click",async()=>{try{exported.value=JSON.stringify(await spitySolarRecovery.exportOriginal());exported.hidden=false}catch(e){result.textContent="Respaldo no disponible: "+e.message}});
+ const gateRevoke=()=>{revokeButton.disabled=busy||!revokeCheck.checked||!/^[a-f0-9]{64}$/.test(revokeInput.value)};
+ revokeInput.addEventListener("input",()=>{revokeCheck.checked=false;gateRevoke()});revokeCheck.addEventListener("change",gateRevoke);
+ revokeButton.addEventListener("click",async()=>{if(busy||revokeButton.disabled)return;const id=revokeInput.value;busy=true;revokeButton.disabled=true;revokeInput.disabled=true;revokeCheck.disabled=true;try{const a=await spitySolarRecovery.observe();if(!a.active.includes(id))throw Error("La copia no está activa");await spitySolarRecovery.revoke(id,id);revokeResult.textContent="Revocación verificada. Copia y originales conservados.";await update()}catch(e){revokeResult.textContent="DETENIDO · "+e.message}finally{busy=false;revokeInput.disabled=false;revokeCheck.disabled=false;revokeCheck.checked=false;gateRevoke()}});
+ close.addEventListener("click",()=>dlg.close());dlg.addEventListener("close",()=>{reset();dlg.remove()},{once:true});
+ dlg.append(title,info,summary,input,preview,label,apply,result,exportButton,exported,revokeDetails,close);document.body.append(dlg);dlg.showModal();update();
+}
+
 const sgIcons={
  sun:'<circle cx="20" cy="20" r="8"/><path d="M20 3v6m0 22v6M3 20h6m22 0h6M8 8l4 4m16 16 4 4M8 32l4-4M28 12l4-4" fill="none" stroke-width="2.7"/>',
  cal:'<rect x="4" y="7" width="32" height="27" rx="4"/><path d="M10 4v7m20-7v7" fill="none" stroke-width="3"/><path d="M5 15h30" fill="none" stroke="#382207"/><g fill="#29200b" stroke="none">'+[0,1,2].flatMap(y=>[0,1,2,3].map(x=>'<rect x="'+(8+x*6)+'" y="'+(18+y*4.5)+'" width="4.3" height="3" rx=".7"/>')).join('')+'</g>',
@@ -4215,12 +4347,12 @@ function sgSolarView(){
             <text x="120" y="160" class="sg-acc-label">TOTAL ACUMULADO</text>
           </svg>
         </div>
-        <div class="sg-stack sg-stats">${box('RÉCORD DIARIO',h.record,'record','record')}${box('MEDIA DIARIA',h.average,'mean','average')}<small title="Días cerrados con total conocido en este contexto local">Días locales: ${h.n||'—'}</small></div>
+        <div class="sg-stack sg-stats">${box('RÉCORD DIARIO',h.record,'record','record')}${box('MEDIA DIARIA',h.average,'mean','average')}<small title="Cierres diarios acreditados y filas locales de días anteriores; hoy se excluye">Cierres: ${h.n} · Filas previas: ${h.localClosed}</small></div>
       </div>
       <div class="sg-legend" aria-label="Acumulados de hoy por regulador">
        ${sgNames.map((n,i)=>'<div data-tone="'+sgTones[i]+'"><i aria-hidden="true"></i><span>'+n+'</span>'+measurement(energy[i])+'</div>').join('')}
       </div>
-      <p class="sg-foot">Registros locales disponibles <button type="button" class="sg-history-audit-trigger" onclick="spitySolarHistoryAudit()">Comprobar históricos</button></p>
+      <p class="sg-foot">Sin cierre diario acreditado <button type="button" class="sg-history-audit-trigger" onclick="spitySolarHistoryAudit()">Comprobar históricos</button></p>
     </section>
   </section>`;
 }
@@ -7222,6 +7354,7 @@ body[data-tab="2"] #view .watch-battery .watch-soc-symbol{position:absolute;disp
 #spity-solar-history-audit p{font-size:13px;overflow-wrap:anywhere}
 #spity-solar-history-audit pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#fff4d0}
 #spity-solar-history-audit button{min-height:44px;padding:8px 18px}
+#spity-solar-recovery{width:min(94vw,620px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:#081c30;color:#fff4d0;border:2px solid #dcb55b;border-radius:12px;padding:12px}#spity-solar-recovery::backdrop{background:rgba(0,0,0,.7)}#spity-solar-recovery p,#spity-solar-recovery label{font-size:13px;overflow-wrap:anywhere;display:block;margin:8px 0}#spity-solar-recovery pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#fff4d0}#spity-solar-recovery button{min-height:44px;padding:8px 12px;margin:4px}#spity-solar-recovery textarea{max-width:100%;width:100%;box-sizing:border-box;background:#0a1422;color:#fff4d0;font:14px monospace;border:1px solid #dcb55b}
 
 html body #nav#nav#nav#nav#nav#nav#nav#nav{display:grid!important;grid-template-columns:repeat(8,minmax(44px,1fr))!important;grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:column!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior-x:contain;justify-content:start!important;}
 html body #nav#nav#nav#nav#nav#nav#nav#nav::-webkit-scrollbar{display:none}
