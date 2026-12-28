@@ -38,7 +38,7 @@
    width:auto!important; height:var(--v433-menu)!important;
    max-width:none!important; min-width:0!important;min-height:0!important;
    margin:0!important; transform:none!important; padding:4px 8px!important;
-   display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+   display:grid!important;grid-template-columns:repeat(8,minmax(44px,1fr))!important;
    align-items:stretch!important;gap:4px!important;
   }
   html body #nav > button {

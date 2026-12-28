@@ -1,5 +1,6 @@
-const C='camper-v470-20261216-potencia-por-equipo';
+const C='camper-v470-r2-canonico-final-2812';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
+const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
 const desktopDomStyles=new URL('./styles/domotica-v436.css',self.location).href;
 const desktopFinish=new URL('./styles/desktop-v437.css',self.location).href;
@@ -10,7 +11,7 @@ const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[pages[0],'042cfb88d170313c33bf5f747db98ed630174e361d776135182ced6fe81aa484'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d']]);
+const protectedAssets=new Map([[pages[0],'cca3b567bd13fc9460fcf87e890b85c648582ba20982935c8a32148c947a44e6'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'e887ce4aeb34b35f6d454c90fdf48c628f497139697c6002e6231df32ee231df']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
@@ -28,7 +29,7 @@ const horizontalAssetOK=async r=>{
 };
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(C);
- for(const p of [...pages,...horizontalArt,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok||!await protectedAssetOK(p,r)||(horizontalArt.includes(p)&&!await horizontalAssetOK(r)))throw Error('Required asset download failed');await c.put(p,r);}catch(e){if(protectedAssets.has(p)||horizontalArt.includes(p))throw e;}}
+ for(const p of [...pages,securityVisual,...horizontalArt,alertModule,airModule,mqttModule,desktopStyles,desktopDomStyles,desktopFinish,desktopSolarLed]){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok||!await protectedAssetOK(p,r)||(horizontalArt.includes(p)&&!await horizontalAssetOK(r)))throw Error('Required asset download failed');await c.put(p,r);}catch(e){if(protectedAssets.has(p)||horizontalArt.includes(p))throw e;}}
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -36,7 +37,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith('camper-')&&k!==C)await caches.delete(k);
 })()));
 self.addEventListener('fetch',e=>{
- if(horizontalArt.includes(e.request.url)||e.request.url===mqttModule||e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
+ if(e.request.url===securityVisual||horizontalArt.includes(e.request.url)||e.request.url===mqttModule||e.request.url===alertModule||e.request.url===airModule||e.request.url===desktopStyles||e.request.url===desktopDomStyles||e.request.url===desktopFinish||e.request.url===desktopGarage||e.request.url===desktopSolarLed){
   e.respondWith((async()=>{
    const c=await caches.open(C);
    const asset=await c.match(e.request.url);
@@ -65,8 +66,8 @@ self.addEventListener('fetch',e=>{
    const cached=await c.match(p);
    if(!cached||!await protectedAssetOK(p,cached))return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
    const html=await cached.text();
-   const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · No se pudo descargar la página actual</div>';
-   return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+   const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · Solo lectura; recarga cuando vuelva Internet</div>';
+   const headers=new Headers(cached.headers); for(const k of ['content-length','content-encoding','content-range','etag','last-modified','content-md5','digest','content-digest','repr-digest','accept-ranges','transfer-encoding'])headers.delete(k); headers.set('Content-Type','text/html; charset=utf-8');headers.set('Cache-Control','no-store');headers.append('Content-Security-Policy',"connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; base-uri 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'");return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers});
   }
  })());
 });
