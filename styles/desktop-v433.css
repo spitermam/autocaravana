@@ -777,3 +777,20 @@
   body[data-tab="6"] #view .chip-head svg {width:75px!important;height:75px!important}
 }
 }
+
+
+/* R2 Seguridad: desktop iframe occupies the established fixed content frame. */
+@layer v433Frame {
+ @media (min-width:700px) and (hover:hover) and (pointer:fine) {
+  html body[data-tab="8"] #view {overflow:hidden!important;scrollbar-gutter:auto!important;}
+  html body[data-tab="8"] #view > #spitySecurityVisual {
+   position:absolute!important; inset:0!important; width:auto!important; height:calc(100dvh - var(--v433-top) - var(--v433-head) - var(--v433-gap) - var(--v433-menu-bottom) - var(--v433-menu) - var(--v433-gap))!important;
+   min-width:0!important; min-height:0!important; margin:0!important;
+  }
+  html body[data-tab="8"] #view > #spitySecurityVisual > iframe {
+   box-sizing:border-box!important; position:absolute!important; inset:0!important;
+   display:block!important; width:100%!important; height:calc(100dvh - var(--v433-top) - var(--v433-head) - var(--v433-gap) - var(--v433-menu-bottom) - var(--v433-menu) - var(--v433-gap) - 2px)!important;
+   min-width:0!important; min-height:0!important; border:0!important;
+  }
+ }
+}
