@@ -4702,9 +4702,10 @@ const endpoint="https://autocaravana-ewelink.spitermam.workers.dev/gold/api";
 const ewSource=spityDomoContinuity(65000),ewConfirmAgain=new Set();let ewTimer;
 const ewFresh=()=>last>0&&ewSource.current();
 const ewCommandScope=()=>!document.hidden&&active===5&&navigator.onLine!==false&&!!key;
+const ewReadScope=()=>!document.hidden&&navigator.onLine!==false&&!!key&&((active===5&&!!document.querySelector('.gp47'))||(active===6&&!!document.querySelector('.ew6settings')));
 function ewStateChanged(){ewSource.invalidate();states={};last=0;paint();}
 for(const kind of ["online","offline","pagehide"])window.addEventListener(kind,ewStateChanged);
-window.addEventListener("pageshow",e=>{if(e.persisted){ewStateChanged();if(ewCommandScope())void call("state");}});
+window.addEventListener("pageshow",e=>{if(e.persisted){ewStateChanged();if(ewReadScope())void call("state");}});
 new MutationObserver(()=>{if(document.body.dataset.tab!=="5")ewStateChanged();}).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
 function ewNeedsConfirm(ch){if(ewConfirmAgain.has(ch))return true;try{return localStorage.getItem("spity-ew-reviewed-retry:"+ch)==="1";}catch{return true;}}
 function ewSetConfirm(ch,needs){
@@ -4778,7 +4779,7 @@ const value=before==="on"?"off":"on",confirmed=ewNeedsConfirm(ch);
 if(confirmed&&!await ewConfirmDialog(value))return;
 if(busy||consentEpoch!==epoch||!ewCommandScope()||!ewFresh()||!ewSource.permits(generation)||states[ch]!==before){ewAskAgain(ch);return;}
 return call("control",ch,value,{generation,epoch:consentEpoch,ch,value,confirmed});});
-function mountCurrentEw(){if(active===5||active===6)mount()}new MutationObserver(mountCurrentEw).observe(document.getElementById("view"),{childList:true});document.addEventListener("visibilitychange",()=>{if(!document.hidden)mountCurrentEw()});setInterval(()=>{if(key&&!document.hidden&&document.querySelector(".gp47"))call("state");},30000);document.addEventListener("visibilitychange",()=>{if(document.hidden){epoch++;ewSource.invalidate();states={};last=0;note=key?"eWeLink · conectando":"eWeLink · bloqueado";paint()}else if(key&&Date.now()-last>30000&&document.querySelector(".gp47"))call("state");});mount();
+function mountCurrentEw(){if(active===5||active===6)mount()}new MutationObserver(mountCurrentEw).observe(document.getElementById("view"),{childList:true});document.addEventListener("visibilitychange",()=>{if(!document.hidden)mountCurrentEw()});setInterval(()=>{if(ewReadScope())call("state");},30000);document.addEventListener("visibilitychange",()=>{if(document.hidden){epoch++;ewSource.invalidate();states={};last=0;note=key?"eWeLink · conectando":"eWeLink · bloqueado";paint()}else if(ewReadScope()&&Date.now()-last>30000)call("state");});mount();
 })();
 </script><style id="ew57final">
 .gp47-art button.ew6{width:12%!important;height:8%!important;top:20.2%!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe6a0,#b47c16)!important;color:#161b22!important;text-shadow:none!important;border:1px solid #ffe6a0!important}
