@@ -1,4 +1,4 @@
-const C='camper-v470-r2-ewelink-lectura-visible-2912';
+const C='camper-v470-r2-security-atajos-3012';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
@@ -11,7 +11,7 @@ const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[pages[0],'034d4a486e2035c7ee9d7dec07e90d8be5f4b4668d5d91ee3662050505db4a9a'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'e887ce4aeb34b35f6d454c90fdf48c628f497139697c6002e6231df32ee231df']]);
+const protectedAssets=new Map([[pages[0],'e81e5e30451dd7c745e6b8e4e269c57bb09600db157b253b66ac5839daf21b59'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'842bddb116b285ca62aaeca5fe8e00906aecb24ef1ce65a0ee7f833a35cf545e']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
@@ -65,7 +65,7 @@ self.addEventListener('fetch',e=>{
   }catch{
    const cached=await c.match(p);
    if(!cached||!await protectedAssetOK(p,cached))return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
-   const html=await cached.text();
+   const html=(await cached.text()).replace(/<a href="shortcuts:\/\/run-shortcut\?name=SPITY%20(?:ARMAR|DESARMAR)">/g,'<a aria-disabled="true" tabindex="-1">');
    const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · Solo lectura; recarga cuando vuelva Internet</div>';
    const headers=new Headers(cached.headers); for(const k of ['content-length','content-encoding','content-range','etag','last-modified','content-md5','digest','content-digest','repr-digest','accept-ranges','transfer-encoding'])headers.delete(k); headers.set('Content-Type','text/html; charset=utf-8');headers.set('Cache-Control','no-store');headers.append('Content-Security-Policy',"connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; base-uri 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'");return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers});
   }
