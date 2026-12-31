@@ -1,4 +1,4 @@
-const C='camper-v470-r2-security-card-access-3112';
+const C='camper-v470-r2-security-local-launch-3112';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
