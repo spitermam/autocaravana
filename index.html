@@ -4478,6 +4478,7 @@ let auditLastRender=null;function render(i,scroll=true){if(i===3)lastControlMark
  }else view.innerHTML=html;
  if(i===0||i===1)spity465Clock(view);
  if(i===1)sgFitSoon(view);
+ if(i===8){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios){view.querySelectorAll('.spitySecurityShortcutActions a').forEach(a=>{a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.tabIndex=-1});const note=view.querySelector('.spitySecurityShortcutPanel p');if(note)note.textContent='Mandos disponibles en iPhone/iPad · Control desde PC pendiente.';}}
  auditLastRender={i,html}}if(scroll)window.scrollTo(0,0)}icons.push('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11 12 3l9 8v10H3z M9 21v-6h6v6 M9 9v3m6-3v3m-7 0h8"/></svg>');[icons[5],icons[6]]=[icons[6],icons[5]];document.getElementById('nav').innerHTML=tabs.map((t,i)=>`<button onclick="render(${i})">${icons[i]}${t}</button>`).join('');hydrateReadings();render(0);cacheLabel();
 
 let mqttLastForeground=Date.now();

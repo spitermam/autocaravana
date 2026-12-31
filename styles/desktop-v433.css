@@ -787,9 +787,10 @@
    position:absolute!important; inset:0!important; width:auto!important; height:calc(100dvh - var(--v433-top) - var(--v433-head) - var(--v433-gap) - var(--v433-menu-bottom) - var(--v433-menu) - var(--v433-gap))!important;
    min-width:0!important; min-height:0!important; margin:0!important;
   }
+  html body[data-tab="8"] #view > #spitySecurityVisual > .spitySecurityShortcutPanel {box-sizing:border-box!important; width:100%!important; max-width:760px!important; align-self:center!important;}
   html body[data-tab="8"] #view > #spitySecurityVisual > iframe {
-   box-sizing:border-box!important; position:absolute!important; inset:0!important;
-   display:block!important; width:100%!important; height:calc(100dvh - var(--v433-top) - var(--v433-head) - var(--v433-gap) - var(--v433-menu-bottom) - var(--v433-menu) - var(--v433-gap) - 2px)!important;
+   box-sizing:border-box!important; position:relative!important; inset:auto!important;
+   display:block!important; width:100%!important; height:auto!important; flex:1 1 0!important;
    min-width:0!important; min-height:0!important; border:0!important;
   }
  }
