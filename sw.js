@@ -1,4 +1,4 @@
-const C='camper-v470-r2-security-atajos-3012';
+const C='camper-v470-r2-security-descripcion-3112';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
@@ -11,7 +11,7 @@ const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[pages[0],'e81e5e30451dd7c745e6b8e4e269c57bb09600db157b253b66ac5839daf21b59'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'842bddb116b285ca62aaeca5fe8e00906aecb24ef1ce65a0ee7f833a35cf545e']]);
+const protectedAssets=new Map([[pages[0],'d32ed610cb4e00fb65458dbc9c6d4ed7f178f83dcafff3fd15ab499867e7713f'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'679f36cba242126eb7ec8396f7745c2557cc3c36bb1d92097f4aa4a0717a331f']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
