@@ -1,4 +1,4 @@
-const C='camper-v470-r2-security-desktop-v3-3112';
+const C='camper-v470-r2-security-ha-private-3112';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
@@ -11,7 +11,7 @@ const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'f52a269b14ccbf7a57cd073b5d5fcce855327907139cfd43862b51dc1d0dfd07'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
+const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'08f06aa73a995c5bdc8822b54a5fddb23c7e59368211a696757affa1b9e61a83'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
@@ -65,7 +65,7 @@ self.addEventListener('fetch',e=>{
   }catch{
    const cached=await c.match(p);
    if(!cached||!await protectedAssetOK(p,cached))return new Response('Sin conexión. Vuelve a abrir la aplicación cuando tengas Internet.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
-   const html=(await cached.text()).replace(/<a href="shortcuts:\/\/run-shortcut\?name=SPITY%20(?:ARMAR|DESARMAR)">/g,'<a aria-disabled="true" tabindex="-1">');
+   const html=(await cached.text()).replace(/<a href="shortcuts:\/\/run-shortcut\?name=SPITY%20(?:ARMAR|DESARMAR)">/g,'<a aria-disabled="true" tabindex="-1">').replace('<a href="homeassistant://navigate/spity-security-private/0" class="spitySecurityPrivateLink">','<a class="spitySecurityPrivateLink" aria-disabled="true" tabindex="-1">');
    const banner='<div role="status" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#543800;color:white;text-align:center;padding:5px;font:12px system-ui">Copia guardada · Solo lectura; recarga cuando vuelva Internet</div>';
    const headers=new Headers(cached.headers); for(const k of ['content-length','content-encoding','content-range','etag','last-modified','content-md5','digest','content-digest','repr-digest','accept-ranges','transfer-encoding'])headers.delete(k); headers.set('Content-Type','text/html; charset=utf-8');headers.set('Cache-Control','no-store');headers.append('Content-Security-Policy',"connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; base-uri 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'");return new Response(html.replace(/<body\b[^>]*>/i,m=>m+banner),{headers});
   }
