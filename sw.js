@@ -1,4 +1,4 @@
-const C='camper-v470-r2-energy-sign-0101';
+const C='camper-v470-r2-security-retire-smart-0101';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
@@ -10,8 +10,8 @@ const airModule=new URL('./aire-gold.js?v=470.chorros20261213',self.location).hr
 const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
-// Dos archivos de mando deben corresponder al mismo paquete de seguridad.
-const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'fcb1e7eb13df235c7eba56bb328d22d9d3c79c00947dd772d9f01199c4702882'],[pages[1],'f89352ded2711986fd59c91f8dd7fc5aef79d16fa0fbcda4a9620f6d34bb57aa'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
+// Las paginas y los modulos protegidos deben corresponder al mismo paquete.
+const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'fcb1e7eb13df235c7eba56bb328d22d9d3c79c00947dd772d9f01199c4702882'],[pages[1],'91ebb4f263262f8fdcfd6b407ef8d9b9d11098400d7514bf0a9036f570e0dbd0'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
@@ -54,7 +54,9 @@ self.addEventListener('fetch',e=>{
  if(u.origin!==self.location.origin)return;
  const root=new URL('./',self.location).pathname;
  if(![root,root+'index.html',root+'smart-display.html'].includes(u.pathname))return;
- const p=u.pathname.endsWith('/smart-display.html')?pages[1]:pages[0];
+ // La vista retirada nunca debe volver a ejecutarse desde una copia antigua.
+ if(u.pathname===root+'smart-display.html'){e.respondWith(Promise.resolve(Response.redirect(pages[0],302)));return;}
+ const p=pages[0];
  e.respondWith((async()=>{
   const c=await caches.open(C);
   try{
