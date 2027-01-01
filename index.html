@@ -4098,7 +4098,7 @@ const load=valid?computedLoad:partialLoad?minimumLoad:anyLive?null:flowSaved?.lo
 const savedLoad=!valid&&!partialLoad&&load!==null;
 const loadLabel=partialLoad?'Consumo mínimo':savedLoad?'Consumo guardado':'Consumo estimado';
 const loadCardLabel=partialLoad?'CONSUMO DC MÍN.':savedLoad?'CONSUMO GUARDADO':'CONSUMO DC EST.';
-const loadText=partialLoad?'≥ '+fmt(load,' W'):fmt(load===null?null:-Math.abs(load),' W');
+const loadText=fmt(load===null?null:-Math.abs(load),' W');
 const balanceNote=partialLoad?'IP22 sin lectura · mínimo con '+([...samples,battery].every(row=>row?.mode==='live')?'datos recientes':'datos recientes/guardados'):valid?(extra>0?'Posible alternador ≥ '+fmt(extra,' W')+' · consumo desconocido':'Estimación sin alternador · '+(flowLive?'datos recientes':'datos recientes/guardados')):savedLoad?'Último consumo guardado · no actual':charger===null?'IP22 sin lectura · balance no disponible':'Balance no disponible';
 // A positive lower bound proves energy is flowing towards the camper only
 // when all three solar readings and the BMS are live and time-aligned.
