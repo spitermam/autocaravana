@@ -1,4 +1,4 @@
-const C='camper-v470-r2-security-mando-0201';
+const C='camper-v470-r2-security-fotos-0201';
 const pages=['index.html','smart-display.html'].map(p=>new URL('./'+p,self.location).href);
 const securityVisual=new URL('./seguridad-gold/visual.html',self.location).href;
 const desktopStyles=new URL('./styles/desktop-v433.css',self.location).href;
@@ -11,7 +11,7 @@ const mqttModule=new URL('./vendor/mqtt-5.10.4.min.js',self.location).href;
 const alertModule=new URL('./alerts/engine.mjs?v=432',self.location).href;
 const horizontalArt=['arte-horizontal.webp','tesla-horizontal.webp','gold57/mp50.webp','gold57/mp30.webp','gold57/reda.webp','gold57/ip22.webp','gold57/watch-concept.webp'].map(p=>new URL('./'+p,self.location).href);
 // Las paginas y los modulos protegidos deben corresponder al mismo paquete.
-const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'5f077b538b931540746bc584e0ce56c8846eba92fd98fbcee06a1e06c5cdcf01'],[pages[1],'91ebb4f263262f8fdcfd6b407ef8d9b9d11098400d7514bf0a9036f570e0dbd0'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
+const protectedAssets=new Map([[desktopStyles,'8a4ec58bbbf8af9a402eb826a8dadf79fca7222a2913b09b8af6e687ae70d5b2'],[pages[0],'ee646e1e5d1bbc40b56271841f8fec71969f8783399ef2c2e0b29a5a2c37ad34'],[pages[1],'91ebb4f263262f8fdcfd6b407ef8d9b9d11098400d7514bf0a9036f570e0dbd0'],[airModule,'42cadbe28e27493cbff27b3edcc241608636a5cfc86203d8f49dfde9f483814d'],[securityVisual,'951e80d97e3535cf24817c55df947eedfca3ba79063b8ac69e38b6262318eb08']]);
 async function protectedAssetOK(path,response){
  if(!protectedAssets.has(path))return true;
  if(!response?.ok||!self.crypto?.subtle)return false;
